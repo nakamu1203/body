@@ -1,0 +1,2491 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1月末までの肉体改造｜自宅トレ・動画解説＆前日比トラッカー</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
+            mono: ['"Inter"', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .set-btn { transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1); }
+    .set-btn:active { transform: scale(0.96); }
+    /* モーダルアニメーション */
+    @keyframes modalFadeIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-enter {
+      animation: modalFadeIn 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-14">
+
+  <!-- トースト通知コンテナ -->
+  <div id="toast-container" class="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- 上部固定ヘッダー＆スマートタイマー -->
+  <header class="sticky top-0 z-40 bg-slate-900 text-white shadow-lg border-b border-slate-800">
+    <div class="max-w-4xl mx-auto px-3 sm:px-4 py-3">
+      <!-- タイトル行＆メインナビ -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500 text-slate-950 flex items-center justify-center font-black shadow-sm shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight leading-tight">自宅トレ・フォーム解説＆進捗管理</h1>
+            <p class="text-[11px] text-slate-400">66.0kg → 1月末目標 62.5kg（ジム移行準備）</p>
+          </div>
+        </div>
+
+        <!-- 4タブ切り替えナビゲーション -->
+        <nav class="flex bg-slate-800 p-1 rounded-xl border border-slate-700 overflow-x-auto no-scrollbar max-w-full" aria-label="メインメニュー">
+          <button onclick="switchMainTab('workout')" id="nav-workout" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-extrabold transition bg-emerald-500 text-slate-950 shadow-sm shrink-0">
+            今日のトレ
+          </button>
+          <button onclick="switchMainTab('videos')" id="nav-videos" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-extrabold transition text-slate-300 hover:text-white shrink-0 flex items-center gap-1">
+            <span>動き解説(9種)</span>
+          </button>
+          <button onclick="switchMainTab('progress')" id="nav-progress" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-extrabold transition text-slate-300 hover:text-white shrink-0">
+            進捗・前日比
+          </button>
+          <button onclick="switchMainTab('gas')" id="nav-gas" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-extrabold transition text-slate-300 hover:text-white shrink-0 flex items-center gap-1">
+            <span>GAS連携</span>
+            <span id="gas-status-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- スマートタイマーバー -->
+      <div class="bg-slate-800/90 rounded-2xl p-2.5 sm:p-3 border border-slate-700/80">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <div id="timer-display" class="text-3xl sm:text-4xl font-black font-mono tracking-wider text-white tabular-nums">
+              00:30
+            </div>
+            <div class="flex flex-col">
+              <span id="timer-label" class="text-xs font-bold text-emerald-400">ストレッチ 30秒</span>
+              <div class="flex items-center gap-1.5 mt-1">
+                <button onclick="toggleTimer()" id="timer-toggle-btn" class="px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition shadow-sm">
+                  スタート
+                </button>
+                <button onclick="resetTimer()" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 font-semibold text-xs transition">
+                  リセット
+                </button>
+                <button onclick="addTimerSeconds(10)" class="px-2 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 font-semibold text-xs transition">
+                  +10秒
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 ml-auto">
+            <button onclick="startPresetTimer(30, 'ストレッチ 30秒')" class="px-2.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 font-bold text-xs transition">
+              30秒
+            </button>
+            <button onclick="startPresetTimer(45, '休憩 45秒')" class="px-2.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 font-bold text-xs transition">
+              45秒
+            </button>
+            <button onclick="startPresetTimer(60, '休憩 60秒')" class="px-2.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 font-bold text-xs transition">
+              60秒
+            </button>
+            <button onclick="toggleSound()" id="sound-toggle-btn" title="通知音のON/OFF" class="p-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-emerald-400 border border-slate-600 transition ml-0.5">
+              <svg id="icon-sound-on" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+              </svg>
+              <svg id="icon-sound-off" class="w-4 h-4 hidden text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="w-full h-1.5 bg-slate-700 rounded-full overflow-hidden mt-2">
+          <div id="timer-progress" class="h-full bg-emerald-400 transition-all duration-200" style="width: 100%;"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ領域 -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-4 pt-5">
+
+    <!-- ==================== 1. 今日のトレ（メイン画面） ==================== -->
+    <section id="view-workout" class="space-y-5">
+
+      <!-- クイック前日比・前週比ミニサマリーバー -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm">
+          <div class="text-[11px] font-bold text-slate-500">最新体重 / 開始時比</div>
+          <div class="flex items-baseline gap-1.5 mt-0.5">
+            <span id="mini-weight-val" class="text-lg sm:text-xl font-black text-slate-900">66.0kg</span>
+            <span id="mini-weight-start-diff" class="text-xs font-extrabold text-slate-500">±0.0kg</span>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm">
+          <div class="text-[11px] font-bold text-slate-500">体重 前日比 / 前週比</div>
+          <div class="flex items-center gap-1.5 mt-1 flex-wrap">
+            <span id="mini-weight-prev-day" class="px-2 py-0.5 rounded-md text-xs font-extrabold bg-slate-100 text-slate-600">前日 --</span>
+            <span id="mini-weight-prev-week" class="px-2 py-0.5 rounded-md text-xs font-extrabold bg-slate-100 text-slate-600">前週 --</span>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm">
+          <div class="text-[11px] font-bold text-slate-500">今週セット数（前週比）</div>
+          <div class="flex items-baseline gap-1.5 mt-0.5">
+            <span id="mini-week-sets" class="text-lg sm:text-xl font-black text-slate-900">0</span>
+            <span id="mini-week-sets-diff" class="text-xs font-extrabold text-slate-500">前週比 --</span>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm">
+          <div class="text-[11px] font-bold text-slate-500">1月末目標(62.5kg)まで</div>
+          <div class="flex items-baseline gap-1.5 mt-0.5">
+            <span id="mini-goal-remain" class="text-lg sm:text-xl font-black text-emerald-600">あと 3.5kg</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 曜日セレクター＆フェーズ切替 -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-4">
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">週間スケジュール切替</span>
+            <span id="today-date-label" class="text-xs font-bold text-slate-700"></span>
+          </div>
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" id="day-selector"></div>
+        </div>
+
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="day-badge" class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-emerald-100 text-emerald-800">全身筋トレ＋ストレッチ</span>
+              <h2 id="day-title" class="text-base font-extrabold text-slate-900">月曜日のメニュー</h2>
+            </div>
+            <p id="day-note" class="text-xs text-slate-600 mt-1">ストレッチ3種（5分） → スクワット・プッシュアップ・デッドバグ（20分）</p>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-xs text-slate-500 font-medium">本日の進捗</div>
+            <div class="text-lg font-extrabold text-slate-900">
+              <span id="completed-sets-count" class="text-emerald-600">0</span>
+              <span class="text-slate-400 text-sm">/ <span id="total-sets-count">0</span> セット</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- フェーズ切替 -->
+        <div class="pt-1 border-t border-slate-100">
+          <div class="text-xs font-bold text-slate-600 mb-1.5">進行フェーズ（1月末までのステップアップ）</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button onclick="selectPhase(1)" id="phase-btn-1" class="text-left p-2.5 rounded-xl border-2 transition">
+              <div class="text-xs font-extrabold">フェーズ1：12月末まで</div>
+              <div class="text-[11px] opacity-80 mt-0.5">習慣化・丁寧なフォーム重視</div>
+            </button>
+            <button onclick="selectPhase(2)" id="phase-btn-2" class="text-left p-2.5 rounded-xl border-2 transition">
+              <div class="text-xs font-extrabold">フェーズ2：1月前半</div>
+              <div class="text-[11px] opacity-80 mt-0.5">3秒下ろし・1秒止めテンポ</div>
+            </button>
+            <button onclick="selectPhase(3)" id="phase-btn-3" class="text-left p-2.5 rounded-xl border-2 transition">
+              <div class="text-xs font-extrabold">フェーズ3：1月後半</div>
+              <div class="text-[11px] opacity-80 mt-0.5">各セット+2〜3回・休憩45秒</div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 種目リストコンテナ -->
+      <div id="exercise-list" class="space-y-4"></div>
+
+      <!-- 今日のトレーニング＆体重記録フォーム -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">本日のトレーニング＆体重を記録</h3>
+            <p class="text-xs text-slate-500 mt-0.5">保存すると前日比・前週比が自動更新され、GAS連携時はシートにも追記されます</p>
+          </div>
+          <span id="gas-mini-badge" class="hidden px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
+            GAS自動送信 ON
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label for="input-weight" class="block text-xs font-bold text-slate-700 mb-1">本日の体重 (kg) <span class="text-slate-400 font-normal">推奨</span></label>
+            <input type="number" step="0.1" id="input-weight" placeholder="例: 65.4" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm font-bold text-slate-900">
+          </div>
+          <div class="sm:col-span-2">
+            <label for="input-note" class="block text-xs font-bold text-slate-700 mb-1">体調・食事メモ <span class="text-slate-400 font-normal">任意</span></label>
+            <input type="text" id="input-note" placeholder="例: 朝はご飯と納豆、股関節の伸びが良くなった" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm text-slate-900">
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
+          <button onclick="resetTodayChecks()" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-100 font-bold text-xs transition">
+            チェックをリセット
+          </button>
+          <button onclick="saveWorkoutRecord()" id="save-record-btn" type="button" class="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2">
+            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+            </svg>
+            <span>今日の記録を保存する</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 動き・フォーム動画解説一覧（全9種目） ==================== -->
+    <section id="view-videos" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-emerald-100 text-emerald-800">インタラクティブ・モーションガイド</span>
+            <h2 class="text-lg font-extrabold text-slate-900 mt-1">全9種目の動き・フォーム解説一覧</h2>
+            <p class="text-xs text-slate-600 mt-0.5">各種目の関節モーションアニメーション（スロー再生対応）と手順・NGフォームを確認できます。</p>
+          </div>
+          <!-- カテゴリフィルタ -->
+          <div class="flex flex-wrap gap-1.5" id="video-filter-buttons">
+            <button onclick="filterVideoList('all')" data-cat="all" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white transition">すべて (9)</button>
+            <button onclick="filterVideoList('可動域ストレッチ')" data-cat="可動域ストレッチ" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">ストレッチ (3)</button>
+            <button onclick="filterVideoList('下半身・体幹トレ')" data-cat="下半身・体幹トレ" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">下半身・体幹 (3)</button>
+            <button onclick="filterVideoList('上半身トレ')" data-cat="上半身トレ" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">上半身トレ (3)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 9種目グリッド -->
+      <div id="video-catalog-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ==================== 3. 進捗・前日比・前週比分析画面 ==================== -->
+    <section id="view-progress" class="hidden space-y-5">
+
+      <!-- 体重のクイック記録＆サンプルデータ操作バー -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">体重・トレーニングの推移と前日比・前週比</h2>
+            <p class="text-xs text-slate-500 mt-0.5">開始時 66.0kg → 1月末目標 62.5kg（最終健康目標 59.5kg）</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="loadSampleProgressData()" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs transition">
+              サンプルデータ読込
+            </button>
+            <button onclick="clearAllProgressData()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs transition">
+              データ初期化
+            </button>
+          </div>
+        </div>
+
+        <!-- 体重のみの単独ログ入力 -->
+        <div class="flex flex-wrap items-end gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+          <div class="w-36">
+            <label for="quick-weight-date" class="block text-[11px] font-bold text-slate-600 mb-1">日付</label>
+            <input type="date" id="quick-weight-date" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-800">
+          </div>
+          <div class="w-32">
+            <label for="quick-weight-val" class="block text-[11px] font-bold text-slate-600 mb-1">体重 (kg)</label>
+            <input type="number" step="0.1" id="quick-weight-val" placeholder="65.2" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-900">
+          </div>
+          <button onclick="saveQuickWeightOnly()" class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition">
+            体重だけ記録
+          </button>
+        </div>
+      </div>
+
+      <!-- 体重比較KPIカード（4指標） -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="text-xs font-bold text-slate-500">前日比（前回記録比）</div>
+          <div id="kpi-weight-prev-day" class="text-2xl font-black text-slate-900 mt-1">--</div>
+          <div id="kpi-weight-prev-day-sub" class="text-[11px] text-slate-500 mt-1">比較対象なし</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="text-xs font-bold text-slate-500">前週比（7日前比）</div>
+          <div id="kpi-weight-prev-week" class="text-2xl font-black text-slate-900 mt-1">--</div>
+          <div id="kpi-weight-prev-week-sub" class="text-[11px] text-slate-500 mt-1">7日前の記録と比較</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="text-xs font-bold text-slate-500">開始時（66.0kg）比</div>
+          <div id="kpi-weight-start" class="text-2xl font-black text-slate-900 mt-1">±0.0 kg</div>
+          <div id="kpi-weight-current-sub" class="text-[11px] text-slate-500 mt-1">現在: 66.0 kg</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="text-xs font-bold text-slate-500">1月末目標(62.5kg)まで</div>
+          <div id="kpi-weight-goal" class="text-2xl font-black text-emerald-600 mt-1">あと 3.5 kg</div>
+          <div id="kpi-weight-goal-sub" class="text-[11px] text-slate-500 mt-1">最終健康目安: 59.5kg</div>
+        </div>
+      </div>
+
+      <!-- トレーニング実施量の前日比・前週比KPIカード（3指標） -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="text-xs font-bold text-slate-500">今週の完了セット数（前週比）</div>
+          <div class="flex items-baseline gap-2 mt-1">
+            <span id="kpi-sets-this-week" class="text-2xl font-black text-slate-900">0 セット</span>
+            <span id="kpi-sets-week-diff" class="px-2 py-0.5 rounded-md text-xs font-extrabold bg-slate-100 text-slate-600">前週比 --</span>
+          </div>
+          <div id="kpi-sets-week-sub" class="text-[11px] text-slate-500 mt-1">先週の合計: 0 セット</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="text-xs font-bold text-slate-500">本日 vs 昨日（セット数前日比）</div>
+          <div class="flex items-baseline gap-2 mt-1">
+            <span id="kpi-sets-today" class="text-2xl font-black text-slate-900">0 セット</span>
+            <span id="kpi-sets-day-diff" class="px-2 py-0.5 rounded-md text-xs font-extrabold bg-slate-100 text-slate-600">前日比 --</span>
+          </div>
+          <div id="kpi-sets-day-sub" class="text-[11px] text-slate-500 mt-1">昨日の実施: 0 セット</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="text-xs font-bold text-slate-500">累計実施日数 / 推定運動時間</div>
+          <div class="flex items-baseline gap-2 mt-1">
+            <span id="kpi-total-days" class="text-2xl font-black text-emerald-600">0 日</span>
+            <span id="kpi-total-minutes" class="text-xs font-extrabold text-slate-600">計 0 分</span>
+          </div>
+          <div id="kpi-streak-sub" class="text-[11px] text-slate-500 mt-1">継続ストリーク: 0 日</div>
+        </div>
+      </div>
+
+      <!-- 推移グラフ（体重折れ線＆セット数棒グラフ） -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- 体重推移SVGグラフ -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900">体重推移グラフ（直近14記録）</h3>
+              <p class="text-[11px] text-slate-500">破線：1月末目標 62.5kg ライン</p>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[11px] font-bold">kg推移</span>
+          </div>
+          <div id="weight-chart-container" class="w-full overflow-hidden"></div>
+        </div>
+
+        <!-- 日別完了セット数SVG棒グラフ -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900">日別完了セット数（直近14日間）</h3>
+              <p class="text-[11px] text-slate-500">日々の運動ボリュームの継続状況</p>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-sky-50 text-sky-700 text-[11px] font-bold">セット数</span>
+          </div>
+          <div id="sets-chart-container" class="w-full overflow-hidden"></div>
+        </div>
+      </div>
+
+      <!-- 履歴一覧＆CSV出力 -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">日別ログ一覧（前日比つき）</h3>
+            <p class="text-xs text-slate-500">トレーニング実施日および体重記録の履歴です</p>
+          </div>
+          <button onclick="exportCSV()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+            </svg>
+            CSVダウンロード
+          </button>
+        </div>
+
+        <div id="history-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. GAS連携設定画面 ==================== -->
+    <section id="view-gas" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-emerald-100 text-emerald-800">Googleスプレッドシート連携</span>
+          <h2 class="text-lg font-extrabold text-slate-900 mt-1.5">Google Apps Script (GAS) 連携設定</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+            GoogleスプレッドシートのウェブアプリURLを登録すると、「今日の記録を保存する」を押した際にトレーニング実績・体重・前日比・前週比が自動でシートへ追記されます。
+          </p>
+        </div>
+
+        <div class="space-y-2 pt-2">
+          <label for="gas-url-input" class="block text-xs font-bold text-slate-700">GAS ウェブアプリ URL</label>
+          <input type="url" id="gas-url-input" placeholder="https://script.google.com/macros/s/xxxxx/exec" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-xs sm:text-sm font-mono text-slate-900">
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button onclick="saveGasUrl()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-sm transition">
+              URLを保存する
+            </button>
+            <button onclick="testGasConnection()" id="gas-test-btn" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs shadow-sm transition">
+              テスト送信を実行
+            </button>
+            <button onclick="clearGasUrl()" class="px-3 py-2.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-100 font-bold text-xs transition ml-auto">
+              解除
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+        <h3 class="text-base font-extrabold text-slate-900">GAS側の設定手順とコピペ用コード（前日比・前週比対応版）</h3>
+        <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+          <li>Googleスプレッドシートを開き、<strong>「拡張機能」＞「Apps Script」</strong>を選択します。</li>
+          <li>下のコードを貼り付けて保存し、<strong>「デプロイ」＞「新しいデプロイ」＞「ウェブアプリ」</strong>を選択します。</li>
+          <li>アクセスできるユーザーを<strong>「全員（Anyone）」</strong>にしてデプロイし、発行URLを上に貼り付けます。</li>
+        </ol>
+
+        <div class="relative mt-3">
+          <div class="flex items-center justify-between bg-slate-800 text-slate-300 px-4 py-2 rounded-t-xl border-b border-slate-700">
+            <span class="text-xs font-mono font-bold">コード.gs（前日比・前週比カラム対応）</span>
+            <button onclick="copyGasCode()" class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">
+              コードをコピー
+            </button>
+          </div>
+          <pre id="gas-sample-code" class="bg-slate-900 text-slate-100 p-4 rounded-b-xl text-xs font-mono overflow-x-auto leading-relaxed">function doPost(e) {
+  try {
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+    if (sheet.getLastRow() === 0) {
+      sheet.appendRow([
+        "記録日時", "日付", "曜日", "フェーズ", 
+        "完了セット数", "目標セット数", "実施種目", 
+        "体重(kg)", "体重前日比", "体重前週比", "メモ"
+      ]);
+    }
+
+    var data = JSON.parse(e.postData.contents);
+    sheet.appendRow([
+      new Date(),
+      data.date || "",
+      data.day || "",
+      data.phase || "",
+      data.completedSets || 0,
+      data.totalSets || 0,
+      (data.completedItems || []).join(" / "),
+      data.weight || "",
+      data.weightPrevDayDiff || "",
+      data.weightPrevWeekDiff || "",
+      data.note || ""
+    ]);
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: "success" }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: "error", message: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}</pre>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== インタラクティブ動画（モーションアニメーション）解説モーダル ==================== -->
+  <div id="video-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto" onclick="closeVideoModalOnBackdrop(event)">
+    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden modal-enter my-auto" onclick="event.stopPropagation()">
+      <!-- モーダルヘッダー -->
+      <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="modal-ex-category" class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-500 text-slate-950">カテゴリ</span>
+            <span id="modal-ex-spec" class="text-xs font-bold text-slate-300">15回 × 3セット | 休憩60秒</span>
+          </div>
+          <h3 id="modal-ex-title" class="text-lg sm:text-xl font-black mt-1">種目名</h3>
+        </div>
+        <button onclick="closeVideoModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition" aria-label="閉じる">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- アニメーションプレイヤー領域 -->
+      <div class="bg-slate-950 p-4 border-b border-slate-800">
+        <!-- SVGキャンバス -->
+        <div class="relative w-full h-56 sm:h-64 bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden flex items-center justify-center">
+          <svg id="modal-anim-svg" viewBox="0 0 360 220" class="w-full h-full"></svg>
+
+          <!-- 左上：姿勢フェーズ表示バッジ -->
+          <div class="absolute top-3 left-3 bg-slate-950/85 backdrop-blur px-3 py-1.5 rounded-xl border border-slate-700/80">
+            <div class="text-[10px] font-bold text-slate-400 uppercase">現在の動作フェーズ</div>
+            <div id="modal-phase-label" class="text-xs sm:text-sm font-extrabold text-emerald-400">スタート姿勢</div>
+          </div>
+
+          <!-- 右上：呼吸ガイド -->
+          <div class="absolute top-3 right-3 bg-slate-950/85 backdrop-blur px-3 py-1.5 rounded-xl border border-slate-700/80 text-right">
+            <div class="text-[10px] font-bold text-slate-400">呼吸タイミング</div>
+            <div id="modal-breath-label" class="text-xs font-extrabold text-sky-300">息を吸う</div>
+          </div>
+
+          <!-- 下部：ループ進行バー -->
+          <div class="absolute bottom-0 inset-x-0 h-1.5 bg-slate-800">
+            <div id="modal-anim-progress" class="h-full bg-emerald-400" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- プレイヤーコントロールバー -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mt-3">
+          <div class="flex items-center gap-2">
+            <button onclick="toggleModalAnimPlay()" id="modal-play-btn" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs flex items-center gap-1.5 transition">
+              <span id="modal-play-icon">❚❚</span>
+              <span id="modal-play-text">一時停止</span>
+            </button>
+            <div class="flex bg-slate-800 p-1 rounded-xl border border-slate-700">
+              <button onclick="setModalAnimSpeed(0.5)" id="modal-speed-05" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">
+                0.5x スロー
+              </button>
+              <button onclick="setModalAnimSpeed(1.0)" id="modal-speed-10" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-600 text-white transition">
+                1.0x 標準
+              </button>
+            </div>
+          </div>
+
+          <!-- YouTube実写検索補助リンク -->
+          <a id="modal-yt-link" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 font-bold text-xs flex items-center gap-1.5 transition">
+            <svg class="w-4 h-4 text-rose-400" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+            </svg>
+            <span>YouTubeで実写動画を見る</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- フォーム詳細解説エリア -->
+      <div class="p-5 space-y-4 max-h-[45vh] overflow-y-auto">
+        <!-- 意識する筋肉＆効果 -->
+        <div class="flex flex-wrap items-center gap-2 bg-emerald-50 border border-emerald-200/80 px-3.5 py-2.5 rounded-xl">
+          <span class="text-xs font-extrabold text-emerald-900">メインターゲット：</span>
+          <span id="modal-ex-muscles" class="text-xs font-bold text-emerald-700">大殿筋・大腿四頭筋・ハムストリングス</span>
+        </div>
+
+        <!-- 正しい手順 3ステップ -->
+        <div>
+          <h4 class="text-xs font-extrabold text-slate-500 uppercase tracking-wider mb-2">正しい手順（3ステップ）</h4>
+          <ol id="modal-ex-steps" class="space-y-2 text-xs sm:text-sm text-slate-800"></ol>
+        </div>
+
+        <!-- よくあるNGフォームと修正法 -->
+        <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-3.5">
+          <div class="text-xs font-extrabold text-amber-900 flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+            </svg>
+            <span>よくあるNGフォームと修正ポイント</span>
+          </div>
+          <p id="modal-ex-ng" class="text-xs text-amber-950 mt-1.5 leading-relaxed"></p>
+        </div>
+      </div>
+
+      <!-- モーダルフッター -->
+      <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex items-center justify-between gap-2">
+        <button onclick="openAdjacentModal(-1)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 transition">
+          ← 前の種目
+        </button>
+        <button onclick="startTimerFromModal()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition">
+          この種目のタイマーを開始
+        </button>
+        <button onclick="openAdjacentModal(1)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 transition">
+          次の種目 →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== 目標体重設定 ====================
+    const WEIGHT_GOALS = {
+      START: 66.0,      // 開始時体重
+      JAN_END: 62.5,    // 1月末までのリセット目標
+      FINAL: 59.5       // 2月以降の健康増進目標目安
+    };
+
+    // ==================== 全9種目マスターデータ ====================
+    const EXERCISES = [
+      // 1. 可動域ストレッチ（3種）
+      {
+        id: 'worlds_greatest',
+        category: '可動域ストレッチ',
+        categoryColor: 'sky',
+        name: 'ワールドグレイテストストレッチ',
+        repsBase: '左右各5回',
+        repsPhase3: '左右各6〜7回',
+        sets: 2,
+        restSeconds: 0,
+        timerPreset: 30,
+        timerPresetLabel: 'ストレッチ 30秒',
+        muscles: '股関節（腸腰筋・大殿筋）・胸椎・肩甲骨周り',
+        youtubeQuery: 'ワールドグレイテストストレッチ やり方',
+        steps: [
+          '大きく一歩前に踏み出して深いランジ姿勢をとり、両手を前足の内側の床につきます。',
+          '前足と同じ側の肘を床へ近づけるように深く沈み込み、股関節をじっくり伸ばします。',
+          'そのまま同じ側の腕を天井へ向かって大きく開き、視線で指先を追いながら胸椎を回旋させます。'
+        ],
+        ngPoint: '後ろ脚の膝が曲がって腰が落ちてしまうと股関節が伸びません。後ろ脚の膝をしっかり伸ばし、かかとを後ろに押し出す意識を保ちましょう。',
+        cycleDuration: 4.5,
+        phases: [
+          { until: 0.25, label: '1. ランジ姿勢で構える', breath: '息を吸う' },
+          { until: 0.55, label: '2. 肘を床へ近づけ股関節を伸ばす', breath: 'ゆっくり吐く' },
+          { until: 0.85, label: '3. 胸を開き腕を天井へ伸ばす', breath: '深く吸って吐く' },
+          { until: 1.00, label: '4. 元の位置へ戻る', breath: '息を整える' }
+        ]
+      },
+      {
+        id: 'cat_cow',
+        category: '可動域ストレッチ',
+        categoryColor: 'sky',
+        name: 'キャット＆カウ',
+        repsBase: '10往復',
+        repsPhase3: '12往復',
+        sets: 2,
+        restSeconds: 0,
+        timerPreset: 30,
+        timerPresetLabel: 'ストレッチ 30秒',
+        muscles: '脊柱起立筋・腹直筋・骨盤周り・肩甲骨',
+        youtubeQuery: 'キャットアンドカウ ストレッチ やり方',
+        steps: [
+          '肩の真下に手首、股関節の真下に膝がくるように四つん這いになります。',
+          '息をゆっくり吐きながら、おへそを覗き込むように背中を高く天井へ丸めます（キャット）。',
+          '息を吸いながら、尾てい骨を天井へ向け、胸を前に突き出すように背骨を反らせます（カウ）。'
+        ],
+        ngPoint: '首だけを上下に動かして背骨が動いていないケースが多く見られます。骨盤（腰）から背骨を1つずつ波打つように動かすのがコツです。',
+        cycleDuration: 4.0,
+        phases: [
+          { until: 0.45, label: 'キャット：背中を丸めて天井へ押し上げる', breath: '長く息を吐く' },
+          { until: 0.55, label: 'トップで一呼吸キープ', breath: '吐き切る' },
+          { until: 0.95, label: 'カウ：胸を開き背骨を反らせる', breath: '鼻から深く吸う' },
+          { until: 1.00, label: 'ニュートラルへ戻る', breath: '呼吸を繋ぐ' }
+        ]
+      },
+      {
+        id: 'hip_90_90',
+        category: '可動域ストレッチ',
+        categoryColor: 'sky',
+        name: '90/90ヒップストレッチ',
+        repsBase: '左右各30秒',
+        repsPhase3: '左右各35〜40秒',
+        sets: 2,
+        restSeconds: 0,
+        timerPreset: 30,
+        timerPresetLabel: '30秒カウント',
+        muscles: '中殿筋・梨状筋・股関節の内旋/外旋筋群',
+        youtubeQuery: '90 90 ヒップストレッチ やり方',
+        steps: [
+          '床に座り、前脚の膝と足首を90度、後ろ脚の膝と足首も90度に曲げて左右に倒します。',
+          '骨盤を立てて背筋をまっすぐ伸ばし、両手で床を軽く支えます。',
+          '背中を丸めずに、おへそを前脚のすねに近づけるように上体をゆっくり前傾させます。'
+        ],
+        ngPoint: '背中を丸めて頭だけ下げるとお尻の筋肉が伸びません。胸を張ったまま股関節の付け根から折りたたむように前傾してください。',
+        cycleDuration: 4.2,
+        phases: [
+          { until: 0.25, label: '1. 両膝90度で背筋を伸ばす', breath: '息を吸う' },
+          { until: 0.75, label: '2. 背筋を保ったままゆっくり前傾', breath: '細く長く吐く' },
+          { until: 1.00, label: '3. ゆっくり上体を戻す', breath: '息を吸う' }
+        ]
+      },
+      // 2. 下半身・体幹トレ（3種）
+      {
+        id: 'squat',
+        category: '下半身・体幹トレ',
+        categoryColor: 'emerald',
+        name: 'ボディウェイトスクワット',
+        repsBase: '15回',
+        repsPhase3: '18回',
+        sets: 3,
+        restSeconds: 60,
+        timerPreset: 60,
+        timerPresetLabel: '休憩 60秒',
+        muscles: '大腿四頭筋・大殿筋・ハムストリングス・体幹',
+        youtubeQuery: '自重スクワット 正しいフォーム',
+        steps: [
+          '足を肩幅より少し広めに開き、つま先をやや外側に向け、両腕を前に伸ばします。',
+          'お尻を後ろに引きながら、太ももが床と平行になるまで3秒かけてゆっくり腰を下ろします。',
+          'かかとに体重を乗せたまま床を強く押し、お尻を締めながら1秒で元の姿勢に立ち上がります。'
+        ],
+        ngPoint: '膝がつま先より大きく前に出たり、膝が内側（ニーイン）に入ったりすると膝を痛めます。膝とつま先の向きを常に揃えましょう。',
+        cycleDuration: 4.5,
+        phases: [
+          { until: 0.15, label: 'スタート姿勢（腹圧を入れる）', breath: '息を吸って止める' },
+          { until: 0.65, label: '3秒かけてお尻を後ろに引き下ろす', breath: '吸いながら下ろす' },
+          { until: 0.80, label: 'ボトム保持（太もも床と平行）', breath: '腹圧キープ' },
+          { until: 1.00, label: 'かかとで押し一気に立ち上がる', breath: '吐きながら上がる' }
+        ]
+      },
+      {
+        id: 'reverse_lunge',
+        category: '下半身・体幹トレ',
+        categoryColor: 'emerald',
+        name: 'リバースランジ',
+        repsBase: '左右各10回',
+        repsPhase3: '左右各12〜13回',
+        sets: 3,
+        restSeconds: 60,
+        timerPreset: 60,
+        timerPresetLabel: '休憩 60秒',
+        muscles: '大殿筋・ハムストリングス・大腿四頭筋・中殿筋',
+        youtubeQuery: 'リバースランジ 筋トレ やり方',
+        steps: [
+          '足を腰幅に開いて直立し、視線はまっすぐ前に向けます。',
+          '片足を大きく後ろへ引き、後ろ膝が床につく直前まで真下に腰を落とします（前膝は90度）。',
+          '前脚のかかととお尻の力で床を押し、後ろ足を元の位置へ戻します。'
+        ],
+        ngPoint: '上体が前に倒れすぎたり、前脚の膝がグラついたりしないよう注意します。歩幅を広めにとるとお尻にしっかり効きます。',
+        cycleDuration: 4.0,
+        phases: [
+          { until: 0.20, label: '直立スタート姿勢', breath: '息を吸う' },
+          { until: 0.60, label: '片足を後ろへ引き腰を落とす', breath: '吸いながら下ろす' },
+          { until: 0.75, label: '後ろ膝スレスレでキープ', breath: '体幹固定' },
+          { until: 1.00, label: '前脚で床を押して元に戻る', breath: '吐きながら戻る' }
+        ]
+      },
+      {
+        id: 'dead_bug',
+        category: '下半身・体幹トレ',
+        categoryColor: 'emerald',
+        name: 'デッドバグ',
+        repsBase: '左右各10回',
+        repsPhase3: '左右各12〜13回',
+        sets: 3,
+        restSeconds: 45,
+        timerPreset: 45,
+        timerPresetLabel: '休憩 45秒',
+        muscles: '腹横筋・腹直筋・腸腰筋（深層体幹インナーマッスル）',
+        youtubeQuery: 'デッドバグ 体幹トレーニング やり方',
+        steps: [
+          '仰向けになり、両腕を天井へまっすぐ伸ばし、股関節と膝を90度に曲げて脚を持ち上げます。',
+          '腰と床の隙間を完全に潰すように腹圧を入れます。',
+          '腰が浮かない範囲で、右手と左脚（対角線）をゆっくり床すれすれまで伸ばし、元の位置へ戻します。'
+        ],
+        ngPoint: '脚を下げたときに腰が反って床から浮くと効果が半減し腰痛の原因になります。腰が浮く手前の角度で切り返しましょう。',
+        cycleDuration: 4.2,
+        phases: [
+          { until: 0.20, label: '腰を床に押しつけスタート', breath: '息を吸う' },
+          { until: 0.60, label: '対角の腕と脚をゆっくり伸ばす', breath: '長く吐きながら伸ばす' },
+          { until: 0.75, label: '床スレスレで腹圧キープ', breath: '吐き切る' },
+          { until: 1.00, label: 'ゆっくり元の位置へ戻す', breath: '吸いながら戻す' }
+        ]
+      },
+      // 3. 上半身トレ（3種）
+      {
+        id: 'push_up',
+        category: '上半身トレ',
+        categoryColor: 'amber',
+        name: 'プッシュアップ',
+        repsBase: '10〜15回',
+        repsPhase3: '13〜18回',
+        sets: 3,
+        restSeconds: 60,
+        timerPreset: 60,
+        timerPresetLabel: '休憩 60秒',
+        muscles: '大胸筋・三角筋前部・上腕三頭筋・体幹',
+        youtubeQuery: '腕立て伏せ プッシュアップ 正しいやり方',
+        steps: [
+          '肩幅より拳1.5〜2個分広く手をつき、頭からかかとまで一直線のプランク姿勢を作ります。',
+          '脇を少し締めた状態（上から見て矢印の「ハ」の字）で、胸が床につく直前まで3秒かけて下ろします。',
+          '手のひら全体で床を強く押し、1秒でスタート姿勢まで戻します。'
+        ],
+        ngPoint: 'お尻が上に突き出たり、逆に腰が反って下がったりすると胸に効きません。お尻とお腹に力を入れて板のように一直線を保ちます。',
+        cycleDuration: 4.0,
+        phases: [
+          { until: 0.15, label: '頭〜かかと一直線で構える', breath: '息を吸う' },
+          { until: 0.60, label: '3秒かけて胸を床へ近づける', breath: '吸いながら下ろす' },
+          { until: 0.75, label: '床スレスレで1秒キープ', breath: '体幹固定' },
+          { until: 1.00, label: '床を強く押して押し上げる', breath: '吐きながら押す' }
+        ]
+      },
+      {
+        id: 'reverse_snow_angel',
+        category: '上半身トレ',
+        categoryColor: 'amber',
+        name: 'リバーススノーエンジェル',
+        repsBase: '12回',
+        repsPhase3: '15回',
+        sets: 3,
+        restSeconds: 45,
+        timerPreset: 45,
+        timerPresetLabel: '休憩 45秒',
+        muscles: '広背筋・僧帽筋中部/下部・三角筋後部・脊柱起立筋',
+        youtubeQuery: 'リバーススノーエンジェル 背中 やり方',
+        steps: [
+          'うつ伏せになり、つま先を床につけたまま胸を数センチ浮かせ、両腕を頭上に伸ばします（手のひらは下）。',
+          '床から腕を浮かせたまま、大きな弧を描くように両腕を腰の横までゆっくり動かします。',
+          '腰の横で肩甲骨をギュッと中央に寄せ、ゆっくり頭上へ戻します。'
+        ],
+        ngPoint: '顎が上がりすぎて首の後ろに力が入ると首を痛めます。視線は真下の床を見たまま、肩をすくめずに肩甲骨を寄せる意識で行いましょう。',
+        cycleDuration: 4.2,
+        phases: [
+          { until: 0.20, label: '胸を軽く浮かせ腕を頭上へ', breath: '息を吸う' },
+          { until: 0.60, label: '大きな弧を描き腰の横へ引く', breath: '吐きながら引く' },
+          { until: 0.80, label: '肩甲骨を強く寄せてキープ', breath: '背中を収縮' },
+          { until: 1.00, label: 'ゆっくり頭上へ戻す', breath: '吸いながら戻す' }
+        ]
+      },
+      {
+        id: 'chair_dips',
+        category: '上半身トレ',
+        categoryColor: 'amber',
+        name: 'チェアディップス',
+        repsBase: '10〜12回',
+        repsPhase3: '13〜15回',
+        sets: 3,
+        restSeconds: 60,
+        timerPreset: 60,
+        timerPresetLabel: '休憩 60秒',
+        muscles: '上腕三頭筋・三角筋前部・大胸筋下部',
+        youtubeQuery: 'チェアディップス リバースプッシュアップ やり方',
+        steps: [
+          '安定した椅子やソファの縁に肩幅で手をつき、指先を前に向け、お尻を椅子の前に浮かせます。',
+          '背中が椅子の縁スレスレを通るように、肘が90度になるまで真下に体を沈めます。',
+          '二の腕の裏側（上腕三頭筋）の力で椅子を押し、肘が伸びきる手前まで体を押し戻します。'
+        ],
+        ngPoint: 'お尻が椅子から遠く離れると肩関節に過剰な負担がかかります。常に背中と椅子の距離を近く保ち、肘が外に開きすぎないよう真後ろに曲げます。',
+        cycleDuration: 4.0,
+        phases: [
+          { until: 0.15, label: '椅子の縁を持ちお尻を浮かせる', breath: '息を吸う' },
+          { until: 0.60, label: '肘が90度になるまで真下に沈める', breath: '吸いながら下ろす' },
+          { until: 0.75, label: 'ボトムで1秒キープ', breath: '二の腕を意識' },
+          { until: 1.00, label: '二の腕の力で体を押し上げる', breath: '吐きながら押す' }
+        ]
+      }
+    ];
+
+    const WEEKLY_SCHEDULE = [
+      {
+        key: 'mon',
+        shortLabel: '月',
+        title: '月曜日のメニュー',
+        badge: '全身筋トレ＋ストレッチ',
+        badgeClass: 'bg-emerald-100 text-emerald-800',
+        note: 'ストレッチ3種（5分） → スクワット・プッシュアップ・デッドバグ（20分）',
+        exerciseIds: ['worlds_greatest', 'cat_cow', 'hip_90_90', 'squat', 'push_up', 'dead_bug']
+      },
+      {
+        key: 'tue',
+        shortLabel: '火',
+        title: '火曜日のメニュー',
+        badge: 'リカバリー',
+        badgeClass: 'bg-sky-100 text-sky-800',
+        note: 'ストレッチ3種（5〜10分）＋ 普段より15分多く歩く',
+        exerciseIds: ['worlds_greatest', 'cat_cow', 'hip_90_90']
+      },
+      {
+        key: 'wed',
+        shortLabel: '水',
+        title: '水曜日のメニュー',
+        badge: '全身筋トレ＋ストレッチ',
+        badgeClass: 'bg-emerald-100 text-emerald-800',
+        note: 'ストレッチ3種（5分） → リバースランジ・リバーススノーエンジェル・チェアディップス（20分）',
+        exerciseIds: ['worlds_greatest', 'cat_cow', 'hip_90_90', 'reverse_lunge', 'reverse_snow_angel', 'chair_dips']
+      },
+      {
+        key: 'thu',
+        shortLabel: '木',
+        title: '木曜日のメニュー',
+        badge: 'リカバリー',
+        badgeClass: 'bg-sky-100 text-sky-800',
+        note: 'ストレッチ3種（5〜10分）で関節の疲労をリセット',
+        exerciseIds: ['worlds_greatest', 'cat_cow', 'hip_90_90']
+      },
+      {
+        key: 'fri',
+        shortLabel: '金',
+        title: '金曜日のメニュー',
+        badge: '全身筋トレ＋ストレッチ',
+        badgeClass: 'bg-emerald-100 text-emerald-800',
+        note: 'ストレッチ3種（5分） → スクワット・プッシュアップ・リバーススノーエンジェル（20分）',
+        exerciseIds: ['worlds_greatest', 'cat_cow', 'hip_90_90', 'squat', 'push_up', 'reverse_snow_angel']
+      },
+      {
+        key: 'sat',
+        shortLabel: '土',
+        title: '土曜日のメニュー',
+        badge: 'アクティブレスト',
+        badgeClass: 'bg-indigo-100 text-indigo-800',
+        note: 'ストレッチ3種（10分）＋ 軽めの散歩や外出',
+        exerciseIds: ['worlds_greatest', 'cat_cow', 'hip_90_90']
+      },
+      {
+        key: 'sun',
+        shortLabel: '日',
+        title: '日曜日のメニュー',
+        badge: '完全休養',
+        badgeClass: 'bg-slate-200 text-slate-700',
+        note: '入浴後のストレッチのみ（5分）でしっかり休養',
+        exerciseIds: ['worlds_greatest', 'cat_cow', 'hip_90_90']
+      },
+      {
+        key: 'all',
+        shortLabel: '全9種',
+        title: '全9種目一覧モード',
+        badge: '全メニュー表示',
+        badgeClass: 'bg-amber-100 text-amber-800',
+        note: 'ストレッチ3種＋下半身・体幹3種＋上半身3種の全メニューを表示しています',
+        exerciseIds: EXERCISES.map(e => e.id)
+      }
+    ];
+
+    // ==================== 状態管理 ====================
+    const STORAGE_KEYS = {
+      CHECKS: 'home_workout_checks_v2',
+      HISTORY: 'home_workout_history_v2',
+      WEIGHT_LOGS: 'home_workout_weights_v2',
+      PHASE: 'home_workout_phase_v2',
+      GAS_URL: 'home_workout_gas_url_v2',
+      SOUND: 'home_workout_sound_v2'
+    };
+
+    let state = {
+      selectedDayKey: getTodayDayKey(),
+      phase: parseInt(localStorage.getItem(STORAGE_KEYS.PHASE) || '1', 10),
+      checks: loadTodayChecks(),
+      openFormIds: {},
+      soundEnabled: localStorage.getItem(STORAGE_KEYS.SOUND) !== 'false',
+      videoFilter: 'all',
+      // タイマー
+      timerTotal: 30,
+      timerRemaining: 30,
+      timerRunning: false,
+      timerInterval: null,
+      // 解説モーダル
+      modalExerciseId: null,
+      modalPlaying: true,
+      modalSpeed: 1.0,
+      modalRafId: null,
+      modalLastTime: null,
+      modalElapsed: 0
+    };
+
+    function getDateStrOffset(daysOffset = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + daysOffset);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function getTodayDateStr() {
+      return getDateStrOffset(0);
+    }
+
+    function getTodayDayKey() {
+      const map = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+      return map[new Date().getDay()];
+    }
+
+    function loadTodayChecks() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.CHECKS);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return parsed.date === getTodayDateStr() ? (parsed.checks || {}) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function persistChecks() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.CHECKS, JSON.stringify({
+          date: getTodayDateStr(),
+          checks: state.checks
+        }));
+      } catch (e) {}
+    }
+
+    // ==================== 音声通知（Web Audio API） ====================
+    let audioCtx = null;
+
+    function playBeep(freq = 880, duration = 0.15, type = 'sine') {
+      if (!state.soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      localStorage.setItem(STORAGE_KEYS.SOUND, String(state.soundEnabled));
+      updateSoundUI();
+      if (state.soundEnabled) {
+        playBeep(660, 0.12);
+        showToast('通知音をONにしました', 'info');
+      } else {
+        showToast('通知音をOFFにしました', 'info');
+      }
+    }
+
+    function updateSoundUI() {
+      document.getElementById('icon-sound-on').classList.toggle('hidden', !state.soundEnabled);
+      document.getElementById('icon-sound-off').classList.toggle('hidden', state.soundEnabled);
+    }
+
+    // ==================== スマートタイマー ====================
+    function formatSeconds(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function renderTimer() {
+      const display = document.getElementById('timer-display');
+      const progress = document.getElementById('timer-progress');
+      const toggleBtn = document.getElementById('timer-toggle-btn');
+
+      display.textContent = formatSeconds(state.timerRemaining);
+      const pct = state.timerTotal > 0 ? Math.max(0, Math.min(100, (state.timerRemaining / state.timerTotal) * 100)) : 0;
+      progress.style.width = `${pct}%`;
+
+      if (state.timerRemaining <= 3 && state.timerRemaining > 0 && state.timerRunning) {
+        display.className = 'text-3xl sm:text-4xl font-black font-mono tracking-wider text-amber-400 tabular-nums';
+      } else if (state.timerRemaining === 0) {
+        display.className = 'text-3xl sm:text-4xl font-black font-mono tracking-wider text-emerald-400 tabular-nums';
+      } else {
+        display.className = 'text-3xl sm:text-4xl font-black font-mono tracking-wider text-white tabular-nums';
+      }
+
+      if (state.timerRunning) {
+        toggleBtn.textContent = '一時停止';
+        toggleBtn.className = 'px-3 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs transition shadow-sm';
+      } else {
+        toggleBtn.textContent = state.timerRemaining === 0 ? '再スタート' : 'スタート';
+        toggleBtn.className = 'px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition shadow-sm';
+      }
+    }
+
+    function startPresetTimer(seconds, label) {
+      if (state.timerInterval) clearInterval(state.timerInterval);
+      state.timerTotal = seconds;
+      state.timerRemaining = seconds;
+      state.timerRunning = true;
+      document.getElementById('timer-label').textContent = label;
+      playBeep(520, 0.1);
+      renderTimer();
+      startTimerLoop();
+    }
+
+    function toggleTimer() {
+      if (state.timerRunning) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+        state.timerRunning = false;
+        renderTimer();
+      } else {
+        if (state.timerRemaining <= 0) state.timerRemaining = state.timerTotal;
+        state.timerRunning = true;
+        playBeep(520, 0.08);
+        renderTimer();
+        startTimerLoop();
+      }
+    }
+
+    function resetTimer() {
+      if (state.timerInterval) clearInterval(state.timerInterval);
+      state.timerInterval = null;
+      state.timerRunning = false;
+      state.timerRemaining = state.timerTotal;
+      renderTimer();
+    }
+
+    function addTimerSeconds(sec) {
+      state.timerTotal += sec;
+      state.timerRemaining += sec;
+      renderTimer();
+    }
+
+    function startTimerLoop() {
+      if (state.timerInterval) clearInterval(state.timerInterval);
+      state.timerInterval = setInterval(() => {
+        if (state.timerRemaining > 1) {
+          state.timerRemaining -= 1;
+          if (state.timerRemaining <= 3) playBeep(660, 0.12);
+          renderTimer();
+        } else {
+          state.timerRemaining = 0;
+          state.timerRunning = false;
+          clearInterval(state.timerInterval);
+          state.timerInterval = null;
+          playBeep(880, 0.18);
+          setTimeout(() => playBeep(1174, 0.28), 160);
+          renderTimer();
+        }
+      }, 1000);
+    }
+
+    // ==================== ナビゲーション ====================
+    function switchMainTab(tabName) {
+      ['workout', 'videos', 'progress', 'gas'].forEach(t => {
+        const view = document.getElementById(`view-${t}`);
+        const btn = document.getElementById(`nav-${t}`);
+        if (t === tabName) {
+          view.classList.remove('hidden');
+          btn.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-extrabold transition bg-emerald-500 text-slate-950 shadow-sm shrink-0 flex items-center gap-1';
+        } else {
+          view.classList.add('hidden');
+          btn.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-extrabold transition text-slate-300 hover:text-white shrink-0 flex items-center gap-1';
+        }
+      });
+
+      if (tabName === 'videos') renderVideoCatalog();
+      if (tabName === 'progress') renderProgressDashboard();
+      if (tabName === 'gas') loadGasUrlToInput();
+    }
+
+    // ==================== 今日のトレ描画 ====================
+    function renderDaySelector() {
+      const container = document.getElementById('day-selector');
+      const todayKey = getTodayDayKey();
+      container.innerHTML = WEEKLY_SCHEDULE.map(day => {
+        const isSelected = day.key === state.selectedDayKey;
+        const isToday = day.key === todayKey;
+        const baseBtn = isSelected
+          ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+          : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
+        return `
+          <button onclick="selectDay('${day.key}')" class="relative px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-extrabold transition shrink-0 ${baseBtn}">
+            ${day.shortLabel}
+            ${isToday ? '<span class="block text-[9px] font-bold text-emerald-500 leading-none mt-0.5">TODAY</span>' : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectDay(dayKey) {
+      state.selectedDayKey = dayKey;
+      renderDaySelector();
+      renderExerciseList();
+    }
+
+    function selectPhase(phaseNum) {
+      state.phase = phaseNum;
+      localStorage.setItem(STORAGE_KEYS.PHASE, String(phaseNum));
+      renderPhaseButtons();
+      renderExerciseList();
+    }
+
+    function renderPhaseButtons() {
+      [1, 2, 3].forEach(num => {
+        const btn = document.getElementById(`phase-btn-${num}`);
+        btn.className = state.phase === num
+          ? 'text-left p-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-50/70 text-slate-900 transition shadow-sm'
+          : 'text-left p-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition';
+      });
+    }
+
+    function toggleSetCheck(exerciseId, setIndex) {
+      if (!state.checks[exerciseId]) state.checks[exerciseId] = [];
+      const idx = state.checks[exerciseId].indexOf(setIndex);
+      if (idx >= 0) {
+        state.checks[exerciseId].splice(idx, 1);
+      } else {
+        state.checks[exerciseId].push(setIndex);
+        playBeep(780, 0.08);
+      }
+      persistChecks();
+      renderExerciseList();
+    }
+
+    function toggleFormPoint(exerciseId) {
+      state.openFormIds[exerciseId] = !state.openFormIds[exerciseId];
+      renderExerciseList();
+    }
+
+    function renderExerciseList() {
+      const schedule = WEEKLY_SCHEDULE.find(d => d.key === state.selectedDayKey) || WEEKLY_SCHEDULE[0];
+
+      const badgeEl = document.getElementById('day-badge');
+      badgeEl.textContent = schedule.badge;
+      badgeEl.className = `px-2.5 py-0.5 rounded-md text-xs font-bold ${schedule.badgeClass}`;
+      document.getElementById('day-title').textContent = schedule.title;
+      document.getElementById('day-note').textContent = schedule.note;
+
+      const targetExercises = schedule.exerciseIds
+        .map(id => EXERCISES.find(e => e.id === id))
+        .filter(Boolean);
+
+      let totalSets = 0;
+      let completedSets = 0;
+
+      const listContainer = document.getElementById('exercise-list');
+      listContainer.innerHTML = targetExercises.map(ex => {
+        totalSets += ex.sets;
+        const checkedArr = state.checks[ex.id] || [];
+        completedSets += checkedArr.length;
+        const isAllDone = checkedArr.length >= ex.sets;
+
+        const repsText = state.phase === 3 ? ex.repsPhase3 : ex.repsBase;
+        let restText = ex.restSeconds === 0 ? '休憩なし' : `休憩${ex.restSeconds}秒`;
+        let quickTimerSec = ex.timerPreset;
+        let quickTimerLabel = ex.timerPresetLabel;
+
+        if (state.phase === 3 && ex.restSeconds === 60) {
+          restText = '休憩45秒（短縮）';
+          quickTimerSec = 45;
+          quickTimerLabel = '休憩 45秒';
+        }
+
+        const tempoBadge = (state.phase === 2 && ex.restSeconds > 0)
+          ? '<span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[11px] font-bold">3秒下ろし・1秒止め</span>'
+          : '';
+
+        const catBadgeMap = {
+          sky: 'bg-sky-100 text-sky-800',
+          emerald: 'bg-emerald-100 text-emerald-800',
+          amber: 'bg-amber-100 text-amber-800'
+        };
+        const catClass = catBadgeMap[ex.categoryColor] || 'bg-slate-100 text-slate-800';
+
+        let setButtonsHtml = '';
+        for (let i = 1; i <= ex.sets; i++) {
+          const isChecked = checkedArr.includes(i);
+          const btnClass = isChecked
+            ? 'bg-emerald-500 border-emerald-500 text-slate-950 shadow-sm'
+            : 'bg-slate-50 border-slate-300 text-slate-700 hover:bg-slate-100';
+          setButtonsHtml += `
+            <button onclick="toggleSetCheck('${ex.id}', ${i})" class="set-btn flex-1 py-2.5 px-3 rounded-xl border-2 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 ${btnClass}">
+              ${isChecked
+                ? '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>'
+                : '<span class="w-3.5 h-3.5 rounded-full border-2 border-slate-400 inline-block shrink-0"></span>'
+              }
+              <span>${i}セット目</span>
+            </button>
+          `;
+        }
+
+        const isFormOpen = !!state.openFormIds[ex.id];
+
+        return `
+          <article class="bg-white rounded-2xl p-4 sm:p-5 border-2 transition ${isAllDone ? 'border-emerald-400 bg-emerald-50/20' : 'border-slate-200'} shadow-sm">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${catClass}">${ex.category}</span>
+                  ${tempoBadge}
+                  ${isAllDone ? '<span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-emerald-500 text-slate-950">完了！</span>' : ''}
+                </div>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">${ex.name}</h3>
+                <div class="text-xs sm:text-sm font-bold text-slate-600">
+                  ${repsText} × ${ex.sets}セット <span class="text-slate-300 mx-1">|</span> ${restText}
+                </div>
+              </div>
+
+              <!-- 動画解説ボタン＆タイマー起動ボタン -->
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="openVideoModal('${ex.id}')" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-900 font-extrabold text-xs flex items-center gap-1.5 transition">
+                  <span class="text-emerald-600">▶</span>
+                  <span>動き・フォーム解説</span>
+                </button>
+                <button onclick="startPresetTimer(${quickTimerSec}, '${ex.name}：${quickTimerLabel}')" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition">
+                  <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                  </svg>
+                  <span>${quickTimerSec}秒</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-${ex.sets} gap-2 mt-4">
+              ${setButtonsHtml}
+            </div>
+
+            <div class="mt-3 pt-2.5 border-t border-slate-100">
+              <button onclick="toggleFormPoint('${ex.id}')" class="w-full flex items-center justify-between text-left text-xs font-bold text-slate-500 hover:text-slate-800 py-1">
+                <span>手順・NGフォームの簡易メモを開く</span>
+                <svg class="w-4 h-4 transition-transform ${isFormOpen ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                </svg>
+              </button>
+              ${isFormOpen ? `
+                <div class="mt-2 space-y-2 text-xs text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200/80 leading-relaxed">
+                  <div><span class="font-extrabold text-slate-900">意識する部位：</span>${ex.muscles}</div>
+                  <div><span class="font-extrabold text-amber-800">NG注意：</span>${ex.ngPoint}</div>
+                </div>
+              ` : ''}
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      document.getElementById('completed-sets-count').textContent = completedSets;
+      document.getElementById('total-sets-count').textContent = totalSets;
+    }
+
+    function resetTodayChecks() {
+      state.checks = {};
+      persistChecks();
+      renderExerciseList();
+      showToast('本日のセットチェックをリセットしました', 'info');
+    }
+
+    // ==================== 全9種目カスタムSVGモーションエンジン ====================
+    // 関節座標（head, shoulder, elbow, hand, hip, knee, ankle）から人間フィギュアを描画
+    function renderStickFigureSVG(pose, accentColor = '#10b981') {
+      const {
+        head, shoulder, elbow, hand, hip, knee, ankle,
+        elbow2, hand2, knee2, ankle2,
+        floorY = 190, chair = false, mat = false
+      } = pose;
+
+      let envHtml = `<line x1="20" y1="${floorY}" x2="340" y2="${floorY}" stroke="#334155" stroke-width="3" stroke-linecap="round"/>`;
+      if (mat) {
+        envHtml += `<rect x="45" y="${floorY - 4}" width="270" height="4" rx="2" fill="#0ea5e9" opacity="0.5"/>`;
+      }
+      if (chair) {
+        envHtml += `
+          <rect x="65" y="${floorY - 58}" width="55" height="8" rx="2" fill="#64748b"/>
+          <line x1="72" y1="${floorY - 50}" x2="72" y2="${floorY}" stroke="#475569" stroke-width="5"/>
+          <line x1="112" y1="${floorY - 50}" x2="112" y2="${floorY}" stroke="#475569" stroke-width="5"/>
+          <line x1="70" y1="${floorY - 58}" x2="70" y2="${floorY - 105}" stroke="#64748b" stroke-width="5" stroke-linecap="round"/>
+        `;
+      }
+
+      // 奥側の手足（ある場合）
+      let backLimbs = '';
+      if (knee2 && ankle2) {
+        backLimbs += `
+          <polyline points="${hip.x},${hip.y} ${knee2.x},${knee2.y} ${ankle2.x},${ankle2.y}"
+            fill="none" stroke="#475569" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+        `;
+      }
+      if (elbow2 && hand2) {
+        backLimbs += `
+          <polyline points="${shoulder.x},${shoulder.y} ${elbow2.x},${elbow2.y} ${hand2.x},${hand2.y}"
+            fill="none" stroke="#475569" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        `;
+      }
+
+      return `
+        <defs>
+          <radialGradient id="glowGrad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="${accentColor}" stop-opacity="0.18"/>
+            <stop offset="100%" stop-color="${accentColor}" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="180" cy="115" r="95" fill="url(#glowGrad)"/>
+        ${envHtml}
+        ${backLimbs}
+        <!-- メイン脚 -->
+        <polyline points="${hip.x},${hip.y} ${knee.x},${knee.y} ${ankle.x},${ankle.y}"
+          fill="none" stroke="#cbd5e1" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- 体幹 -->
+        <line x1="${hip.x}" y1="${hip.y}" x2="${shoulder.x}" y2="${shoulder.y}"
+          stroke="#f8fafc" stroke-width="11" stroke-linecap="round"/>
+        <!-- メイン腕 -->
+        <polyline points="${shoulder.x},${shoulder.y} ${elbow.x},${elbow.y} ${hand.x},${hand.y}"
+          fill="none" stroke="${accentColor}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- 関節ポイント -->
+        <circle cx="${hip.x}" cy="${hip.y}" r="4.5" fill="${accentColor}"/>
+        <circle cx="${knee.x}" cy="${knee.y}" r="4" fill="#38bdf8"/>
+        <circle cx="${shoulder.x}" cy="${shoulder.y}" r="4.5" fill="${accentColor}"/>
+        <!-- 頭部 -->
+        <circle cx="${head.x}" cy="${head.y}" r="13" fill="#f8fafc" stroke="${accentColor}" stroke-width="2.5"/>
+      `;
+    }
+
+    function lerp(a, b, t) {
+      return a + (b - a) * t;
+    }
+
+    function smoothWave(p) {
+      // 0 -> 1 -> 0 の滑らかな往復カーブ
+      return 0.5 - 0.5 * Math.cos(p * Math.PI * 2);
+    }
+
+    // 種目IDと進行度 p (0.0〜1.0) に応じた関節座標計算
+    function computeExercisePose(exId, p) {
+      const fY = 190;
+      switch (exId) {
+        case 'worlds_greatest': {
+          // ランジ姿勢から肘下げ → 天井へ腕を開く
+          const dip = p < 0.5 ? smoothWave(p) : 0;
+          const open = p >= 0.45 ? Math.sin(((p - 0.45) / 0.55) * Math.PI) : 0;
+          return {
+            floorY: fY, mat: true,
+            head: { x: 222 + open * 4, y: 122 + dip * 18 - open * 12 },
+            shoulder: { x: 205, y: 132 + dip * 18 - open * 8 },
+            hip: { x: 162, y: 152 + dip * 8 },
+            knee: { x: 215, y: 150 },
+            ankle: { x: 218, y: fY },
+            knee2: { x: 120, y: 174 },
+            ankle2: { x: 85, y: fY },
+            elbow: { x: 205 - open * 12, y: 162 + dip * 20 - open * 55 },
+            hand: { x: 205 - open * 18, y: fY - open * 105 },
+            elbow2: { x: 220, y: 165 },
+            hand2: { x: 222, y: fY }
+          };
+        }
+        case 'cat_cow': {
+          // 四つん這いで背骨の丸め(cat)と反り(cow)
+          const arch = Math.cos(p * Math.PI * 2); // +1: cat(丸め), -1: cow(反り)
+          const midY = 132 - arch * 16;
+          return {
+            floorY: fY, mat: true,
+            head: { x: 238, y: 132 + arch * 14 },
+            shoulder: { x: 215, y: 132 - arch * 4 },
+            hip: { x: 130, y: 134 - arch * 4 },
+            elbow: { x: 215, y: 160 },
+            hand: { x: 215, y: fY },
+            knee: { x: 130, y: fY },
+            ankle: { x: 92, y: fY },
+            // 背骨の中間表現用にelbow2を背骨中央として流用せず、体幹の傾きで表現
+            shoulder: { x: 215, y: midY },
+            hip: { x: 130, y: midY + 2 }
+          };
+        }
+        case 'hip_90_90': {
+          // 座位90/90からの上体前傾
+          const lean = smoothWave(p);
+          return {
+            floorY: fY, mat: true,
+            hip: { x: 160, y: fY - 6 },
+            knee: { x: 215, y: fY - 6 },
+            ankle: { x: 215, y: fY - 38 },
+            knee2: { x: 115, y: fY - 6 },
+            ankle2: { x: 85, y: fY - 32 },
+            shoulder: { x: 160 + lean * 44, y: 122 + lean * 36 },
+            head: { x: 160 + lean * 56, y: 102 + lean * 42 },
+            elbow: { x: 185 + lean * 35, y: 152 + lean * 24 },
+            hand: { x: 205 + lean * 35, y: fY - 6 }
+          };
+        }
+        case 'squat': {
+          // 立ち姿勢から太もも平行までしゃがむ
+          const d = smoothWave(p);
+          return {
+            floorY: fY,
+            ankle: { x: 175, y: fY },
+            knee: { x: 175 + d * 28, y: 138 + d * 12 },
+            hip: { x: 172 - d * 42, y: 98 + d * 52 },
+            shoulder: { x: 175 - d * 14, y: 52 + d * 44 },
+            head: { x: 177 - d * 10, y: 32 + d * 42 },
+            elbow: { x: 175 + d * 22, y: 82 + d * 18 },
+            hand: { x: 175 + d * 55, y: 105 - d * 10 }
+          };
+        }
+        case 'reverse_lunge': {
+          // 片足を後ろへ引き腰を落とす
+          const d = smoothWave(p);
+          return {
+            floorY: fY,
+            ankle: { x: 205, y: fY },
+            knee: { x: 205 + d * 6, y: 138 + d * 6 },
+            hip: { x: 195 - d * 22, y: 98 + d * 44 },
+            shoulder: { x: 195 - d * 18, y: 52 + d * 44 },
+            head: { x: 195 - d * 18, y: 32 + d * 44 },
+            knee2: { x: 190 - d * 45, y: 138 + d * 44 },
+            ankle2: { x: 190 - d * 85, y: fY },
+            elbow: { x: 195 - d * 18, y: 80 + d * 40 },
+            hand: { x: 205 - d * 10, y: 105 + d * 32 }
+          };
+        }
+        case 'dead_bug': {
+          // 仰向けで対角の腕と脚を伸ばす
+          const ext = smoothWave(p);
+          return {
+            floorY: fY, mat: true,
+            head: { x: 105, y: fY - 14 },
+            shoulder: { x: 135, y: fY - 10 },
+            hip: { x: 215, y: fY - 10 },
+            // 固定側の腕と脚
+            elbow2: { x: 135, y: fY - 45 },
+            hand2: { x: 135, y: fY - 78 },
+            knee2: { x: 215, y: fY - 52 },
+            ankle2: { x: 255, y: fY - 52 },
+            // 動かす対角の腕と脚
+            elbow: { x: 135 - ext * 32, y: fY - 45 + ext * 30 },
+            hand: { x: 135 - ext * 68, y: fY - 78 + ext * 62 },
+            knee: { x: 215 + ext * 38, y: fY - 52 + ext * 34 },
+            ankle: { x: 255 + ext * 45, y: fY - 52 + ext * 36 }
+          };
+        }
+        case 'push_up': {
+          // 一直線プランクから胸を床スレスレまで下ろす
+          const d = smoothWave(p);
+          return {
+            floorY: fY, mat: true,
+            ankle: { x: 95, y: fY - 6 },
+            knee: { x: 145, y: fY - 18 + d * 10 },
+            hip: { x: 190, y: fY - 30 + d * 18 },
+            shoulder: { x: 245, y: fY - 45 + d * 28 },
+            head: { x: 272, y: fY - 50 + d * 30 },
+            hand: { x: 245, y: fY },
+            elbow: { x: 235 - d * 15, y: fY - 22 + d * 12 }
+          };
+        }
+        case 'reverse_snow_angel': {
+          // うつ伏せで腕を頭上から腰の横まで大きく回す
+          const sweep = smoothWave(p);
+          const lift = 6 + sweep * 8;
+          return {
+            floorY: fY, mat: true,
+            ankle: { x: 85, y: fY - 6 },
+            knee: { x: 135, y: fY - 6 },
+            hip: { x: 185, y: fY - 8 },
+            shoulder: { x: 240, y: fY - 14 - lift * 0.4 },
+            head: { x: 268, y: fY - 18 - lift * 0.5 },
+            elbow: { x: 272 - sweep * 52, y: fY - 22 - lift },
+            hand: { x: 305 - sweep * 115, y: fY - 24 - lift }
+          };
+        }
+        case 'chair_dips': {
+          // 椅子の縁に手をついて肘を90度曲げて沈む
+          const d = smoothWave(p);
+          return {
+            floorY: fY, chair: true,
+            hand: { x: 116, y: fY - 58 },
+            elbow: { x: 108 - d * 14, y: fY - 82 + d * 14 },
+            shoulder: { x: 126, y: fY - 106 + d * 28 },
+            head: { x: 130, y: fY - 128 + d * 28 },
+            hip: { x: 142, y: fY - 64 + d * 28 },
+            knee: { x: 192, y: fY - 56 + d * 12 },
+            ankle: { x: 215, y: fY }
+          };
+        }
+        default:
+          return {
+            floorY: fY,
+            head: { x: 180, y: 40 }, shoulder: { x: 180, y: 65 },
+            elbow: { x: 160, y: 95 }, hand: { x: 160, y: 125 },
+            hip: { x: 180, y: 120 }, knee: { x: 180, y: 155 }, ankle: { x: 180, y: fY }
+          };
+      }
+    }
+
+    // ==================== 動画解説モーダル制御 ====================
+    function openVideoModal(exerciseId) {
+      const ex = EXERCISES.find(e => e.id === exerciseId);
+      if (!ex) return;
+
+      state.modalExerciseId = exerciseId;
+      state.modalElapsed = 0;
+      state.modalPlaying = true;
+      state.modalLastTime = performance.now();
+
+      document.getElementById('modal-ex-category').textContent = ex.category;
+      const repsText = state.phase === 3 ? ex.repsPhase3 : ex.repsBase;
+      const restText = ex.restSeconds === 0 ? '休憩なし' : `休憩${ex.restSeconds}秒`;
+      document.getElementById('modal-ex-spec').textContent = `${repsText} × ${ex.sets}セット | ${restText}`;
+      document.getElementById('modal-ex-title').textContent = ex.name;
+      document.getElementById('modal-ex-muscles').textContent = ex.muscles;
+      document.getElementById('modal-ex-ng').textContent = ex.ngPoint;
+      document.getElementById('modal-yt-link').href = `https://www.youtube.com/results?search_query=${encodeURIComponent(ex.youtubeQuery)}`;
+
+      document.getElementById('modal-ex-steps').innerHTML = ex.steps.map((step, idx) => `
+        <li class="flex items-start gap-2.5 bg-slate-50 p-2.5 rounded-xl border border-slate-200/70">
+          <span class="w-5 h-5 rounded-full bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+          <span class="leading-relaxed">${step}</span>
+        </li>
+      `).join('');
+
+      updateModalPlayControls();
+      document.getElementById('video-modal').classList.remove('hidden');
+
+      if (state.modalRafId) cancelAnimationFrame(state.modalRafId);
+      state.modalRafId = requestAnimationFrame(animateModalLoop);
+    }
+
+    function closeVideoModal() {
+      document.getElementById('video-modal').classList.add('hidden');
+      if (state.modalRafId) {
+        cancelAnimationFrame(state.modalRafId);
+        state.modalRafId = null;
+      }
+      state.modalExerciseId = null;
+    }
+
+    function closeVideoModalOnBackdrop(e) {
+      if (e.target.id === 'video-modal') closeVideoModal();
+    }
+
+    function toggleModalAnimPlay() {
+      state.modalPlaying = !state.modalPlaying;
+      if (state.modalPlaying) {
+        state.modalLastTime = performance.now();
+        state.modalRafId = requestAnimationFrame(animateModalLoop);
+      }
+      updateModalPlayControls();
+    }
+
+    function setModalAnimSpeed(speed) {
+      state.modalSpeed = speed;
+      updateModalPlayControls();
+    }
+
+    function updateModalPlayControls() {
+      document.getElementById('modal-play-icon').textContent = state.modalPlaying ? '❚❚' : '▶';
+      document.getElementById('modal-play-text').textContent = state.modalPlaying ? '一時停止' : '再生する';
+
+      const btn05 = document.getElementById('modal-speed-05');
+      const btn10 = document.getElementById('modal-speed-10');
+      if (state.modalSpeed === 0.5) {
+        btn05.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 transition';
+        btn10.className = 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition';
+      } else {
+        btn05.className = 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition';
+        btn10.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 transition';
+      }
+    }
+
+    function openAdjacentModal(dir) {
+      if (!state.modalExerciseId) return;
+      const idx = EXERCISES.findIndex(e => e.id === state.modalExerciseId);
+      const nextIdx = (idx + dir + EXERCISES.length) % EXERCISES.length;
+      openVideoModal(EXERCISES[nextIdx].id);
+    }
+
+    function startTimerFromModal() {
+      const ex = EXERCISES.find(e => e.id === state.modalExerciseId);
+      if (!ex) return;
+      let sec = ex.timerPreset;
+      let label = ex.timerPresetLabel;
+      if (state.phase === 3 && ex.restSeconds === 60) {
+        sec = 45;
+        label = '休憩 45秒';
+      }
+      closeVideoModal();
+      startPresetTimer(sec, `${ex.name}：${label}`);
+    }
+
+    function animateModalLoop(now) {
+      if (!state.modalExerciseId) return;
+      const ex = EXERCISES.find(e => e.id === state.modalExerciseId);
+      if (!ex) return;
+
+      if (state.modalPlaying) {
+        const dt = (now - (state.modalLastTime || now)) / 1000;
+        state.modalLastTime = now;
+        state.modalElapsed += dt * state.modalSpeed;
+      }
+
+      const progress = (state.modalElapsed % ex.cycleDuration) / ex.cycleDuration;
+      const pose = computeExercisePose(ex.id, progress);
+      const accentMap = { sky: '#38bdf8', emerald: '#10b981', amber: '#f59e0b' };
+      document.getElementById('modal-anim-svg').innerHTML = renderStickFigureSVG(pose, accentMap[ex.categoryColor] || '#10b981');
+      document.getElementById('modal-anim-progress').style.width = `${(progress * 100).toFixed(1)}%`;
+
+      // フェーズ＆呼吸ガイド更新
+      const activePhase = ex.phases.find(ph => progress <= ph.until) || ex.phases[0];
+      document.getElementById('modal-phase-label').textContent = activePhase.label;
+      document.getElementById('modal-breath-label').textContent = activePhase.breath;
+
+      if (state.modalPlaying) {
+        state.modalRafId = requestAnimationFrame(animateModalLoop);
+      }
+    }
+
+    // ==================== 動画解説一覧カタログ描画 ====================
+    function filterVideoList(category) {
+      state.videoFilter = category;
+      document.querySelectorAll('#video-filter-buttons button').forEach(btn => {
+        const isSel = btn.getAttribute('data-cat') === category;
+        btn.className = isSel
+          ? 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white transition'
+          : 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+      });
+      renderVideoCatalog();
+    }
+
+    function renderVideoCatalog() {
+      const grid = document.getElementById('video-catalog-grid');
+      const filtered = state.videoFilter === 'all'
+        ? EXERCISES
+        : EXERCISES.filter(e => e.category === state.videoFilter);
+
+      const accentMap = { sky: '#38bdf8', emerald: '#10b981', amber: '#f59e0b' };
+      const badgeMap = {
+        sky: 'bg-sky-100 text-sky-800',
+        emerald: 'bg-emerald-100 text-emerald-800',
+        amber: 'bg-amber-100 text-amber-800'
+      };
+
+      grid.innerHTML = filtered.map(ex => {
+        // サムネイル用にボトム姿勢（p=0.5）の静止SVGを描画
+        const previewPose = computeExercisePose(ex.id, 0.5);
+        const svgContent = renderStickFigureSVG(previewPose, accentMap[ex.categoryColor] || '#10b981');
+        const repsText = state.phase === 3 ? ex.repsPhase3 : ex.repsBase;
+        const restText = ex.restSeconds === 0 ? '休憩なし' : `休憩${ex.restSeconds}秒`;
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+            <!-- プレビューサムネイル（タップで再生モーダル起動） -->
+            <button onclick="openVideoModal('${ex.id}')" class="relative w-full h-44 bg-slate-900 group overflow-hidden text-left">
+              <svg viewBox="0 0 360 220" class="w-full h-full opacity-90 group-hover:scale-105 transition-transform duration-300">${svgContent}</svg>
+              <div class="absolute inset-0 bg-slate-950/30 group-hover:bg-slate-950/10 transition flex items-center justify-center">
+                <div class="px-4 py-2 rounded-full bg-emerald-500 text-slate-950 font-extrabold text-xs shadow-lg flex items-center gap-1.5 group-hover:scale-105 transition">
+                  <span>▶</span>
+                  <span>動きを再生する</span>
+                </div>
+              </div>
+              <span class="absolute top-3 left-3 px-2 py-0.5 rounded text-[11px] font-bold ${badgeMap[ex.categoryColor]}">${ex.category}</span>
+            </button>
+
+            <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900">${ex.name}</h3>
+                <div class="text-xs font-bold text-slate-500 mt-0.5">${repsText} × ${ex.sets}セット | ${restText}</div>
+                <p class="text-xs text-slate-600 mt-2 line-clamp-2 leading-relaxed">${ex.steps[0]}</p>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                <button onclick="openVideoModal('${ex.id}')" class="text-xs font-extrabold text-emerald-700 hover:text-emerald-800">
+                  手順3ステップ・NG解説を見る →
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== 前日比・前週比分析＆データ永続化 ====================
+    function getWorkoutHistory() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY) || '[]');
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function getWeightLogs() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.WEIGHT_LOGS);
+        if (!raw) return [];
+        const arr = JSON.parse(raw);
+        return arr.sort((a, b) => a.date.localeCompare(b.date));
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function upsertWeightLog(dateStr, weightNum) {
+      if (isNaN(weightNum) || weightNum < 30 || weightNum > 200) return;
+      const logs = getWeightLogs();
+      const idx = logs.findIndex(item => item.date === dateStr);
+      if (idx >= 0) {
+        logs[idx].weight = Number(weightNum.toFixed(1));
+      } else {
+        logs.push({ date: dateStr, weight: Number(weightNum.toFixed(1)) });
+      }
+      logs.sort((a, b) => a.date.localeCompare(b.date));
+      localStorage.setItem(STORAGE_KEYS.WEIGHT_LOGS, JSON.stringify(logs));
+    }
+
+    // 体重の前日比・前週比・開始時比・目標差分を一括計算
+    function calculateWeightAnalytics() {
+      const logs = getWeightLogs();
+      const latest = logs.length > 0 ? logs[logs.length - 1] : null;
+      const currentWeight = latest ? latest.weight : WEIGHT_GOALS.START;
+
+      // 前日比：最新記録の1つ前の記録（または前日日付）との差分
+      let prevDayDiff = null;
+      let prevDayLabel = '前回記録なし';
+      if (logs.length >= 2) {
+        const prev = logs[logs.length - 2];
+        prevDayDiff = Number((currentWeight - prev.weight).toFixed(1));
+        prevDayLabel = `${prev.date.slice(5)} (${prev.weight.toFixed(1)}kg) 比`;
+      }
+
+      // 前週比：最新日付の約7日前（5〜9日前の範囲で最も7日前に近い記録）との差分
+      let prevWeekDiff = null;
+      let prevWeekLabel = '7日前の記録なし';
+      if (latest && logs.length >= 2) {
+        const latestTime = new Date(latest.date).getTime();
+        let bestCandidate = null;
+        let minDiffDays = 999;
+        for (let i = 0; i < logs.length - 1; i++) {
+          const diffDays = Math.round((latestTime - new Date(logs[i].date).getTime()) / (1000 * 3600 * 24));
+          if (diffDays >= 5 && diffDays <= 10) {
+            const distFrom7 = Math.abs(diffDays - 7);
+            if (distFrom7 < minDiffDays) {
+              minDiffDays = distFrom7;
+              bestCandidate = { log: logs[i], diffDays };
+            }
+          }
+        }
+        if (bestCandidate) {
+          prevWeekDiff = Number((currentWeight - bestCandidate.log.weight).toFixed(1));
+          prevWeekLabel = `${bestCandidate.diffDays}日前 (${bestCandidate.log.weight.toFixed(1)}kg) 比`;
+        }
+      }
+
+      const startDiff = Number((currentWeight - WEIGHT_GOALS.START).toFixed(1));
+      const goalRemain = Number((currentWeight - WEIGHT_GOALS.JAN_END).toFixed(1));
+
+      return {
+        logs,
+        latest,
+        currentWeight,
+        prevDayDiff,
+        prevDayLabel,
+        prevWeekDiff,
+        prevWeekLabel,
+        startDiff,
+        goalRemain
+      };
+    }
+
+    // トレーニングセット数の前日比・前週比を計算
+    function calculateTrainingAnalytics() {
+      const history = getWorkoutHistory();
+      const todayStr = getTodayDateStr();
+      const yesterdayStr = getDateStrOffset(-1);
+
+      const todayRec = history.find(h => h.date === todayStr);
+      const yesterdayRec = history.find(h => h.date === yesterdayStr);
+
+      const todaySets = todayRec ? (todayRec.completedSets || 0) : 0;
+      const yesterdaySets = yesterdayRec ? (yesterdayRec.completedSets || 0) : 0;
+      const setsDayDiff = todaySets - yesterdaySets;
+
+      // 直近7日間（今日〜6日前） vs その前の7日間（7日前〜13日前）
+      const thisWeekStart = getDateStrOffset(-6);
+      const lastWeekStart = getDateStrOffset(-13);
+      const lastWeekEnd = getDateStrOffset(-7);
+
+      let thisWeekSets = 0;
+      let lastWeekSets = 0;
+
+      history.forEach(h => {
+        if (h.date >= thisWeekStart && h.date <= todayStr) {
+          thisWeekSets += (h.completedSets || 0);
+        } else if (h.date >= lastWeekStart && h.date <= lastWeekEnd) {
+          lastWeekSets += (h.completedSets || 0);
+        }
+      });
+
+      const setsWeekDiff = thisWeekSets - lastWeekSets;
+      const setsWeekPct = lastWeekSets > 0 ? Math.round((setsWeekDiff / lastWeekSets) * 100) : null;
+
+      // 累計日数＆推定時間（1セットあたり約2.5分換算）
+      const totalDays = history.length;
+      const totalSetsAll = history.reduce((sum, h) => sum + (h.completedSets || 0), 0);
+      const totalMinutes = Math.round(totalSetsAll * 2.5);
+
+      // 連続実施日数（ストリーク）
+      const dateSet = new Set(history.map(h => h.date));
+      let streak = 0;
+      let offset = dateSet.has(todayStr) ? 0 : -1;
+      while (dateSet.has(getDateStrOffset(offset))) {
+        streak++;
+        offset--;
+      }
+
+      return {
+        history,
+        todaySets,
+        yesterdaySets,
+        setsDayDiff,
+        thisWeekSets,
+        lastWeekSets,
+        setsWeekDiff,
+        setsWeekPct,
+        totalDays,
+        totalMinutes,
+        streak
+      };
+    }
+
+    function formatSignedKg(val) {
+      if (val === null || val === undefined) return '--';
+      if (val === 0) return '±0.0 kg';
+      return val > 0 ? `+${val.toFixed(1)} kg` : `${val.toFixed(1)} kg`;
+    }
+
+    function formatSignedInt(val, unit = '') {
+      if (val === 0) return `±0${unit}`;
+      return val > 0 ? `+${val}${unit}` : `${val}${unit}`;
+    }
+
+    // トップのミニサマリーバー更新
+    function updateTopMiniSummary() {
+      const w = calculateWeightAnalytics();
+      const t = calculateTrainingAnalytics();
+
+      document.getElementById('mini-weight-val').textContent = `${w.currentWeight.toFixed(1)}kg`;
+      const startEl = document.getElementById('mini-weight-start-diff');
+      startEl.textContent = formatSignedKg(w.startDiff);
+      startEl.className = `text-xs font-extrabold ${w.startDiff < 0 ? 'text-emerald-600' : w.startDiff > 0 ? 'text-amber-600' : 'text-slate-500'}`;
+
+      const prevDayBadge = document.getElementById('mini-weight-prev-day');
+      if (w.prevDayDiff !== null) {
+        prevDayBadge.textContent = `前日 ${w.prevDayDiff > 0 ? '+' : ''}${w.prevDayDiff.toFixed(1)}`;
+        prevDayBadge.className = `px-2 py-0.5 rounded-md text-xs font-extrabold ${w.prevDayDiff <= 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`;
+      } else {
+        prevDayBadge.textContent = '前日 --';
+        prevDayBadge.className = 'px-2 py-0.5 rounded-md text-xs font-extrabold bg-slate-100 text-slate-600';
+      }
+
+      const prevWeekBadge = document.getElementById('mini-weight-prev-week');
+      if (w.prevWeekDiff !== null) {
+        prevWeekBadge.textContent = `前週 ${w.prevWeekDiff > 0 ? '+' : ''}${w.prevWeekDiff.toFixed(1)}`;
+        prevWeekBadge.className = `px-2 py-0.5 rounded-md text-xs font-extrabold ${w.prevWeekDiff <= 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`;
+      } else {
+        prevWeekBadge.textContent = '前週 --';
+        prevWeekBadge.className = 'px-2 py-0.5 rounded-md text-xs font-extrabold bg-slate-100 text-slate-600';
+      }
+
+      document.getElementById('mini-week-sets').textContent = `${t.thisWeekSets}set`;
+      const weekDiffEl = document.getElementById('mini-week-sets-diff');
+      weekDiffEl.textContent = `前週比 ${formatSignedInt(t.setsWeekDiff)}`;
+      weekDiffEl.className = `text-xs font-extrabold ${t.setsWeekDiff >= 0 ? 'text-emerald-600' : 'text-amber-600'}`;
+
+      const remainEl = document.getElementById('mini-goal-remain');
+      remainEl.textContent = w.goalRemain <= 0 ? '目標達成！' : `あと ${w.goalRemain.toFixed(1)}kg`;
+    }
+
+    // ==================== 進捗・前日比ダッシュボード描画 ====================
+    function renderProgressDashboard() {
+      const w = calculateWeightAnalytics();
+      const t = calculateTrainingAnalytics();
+
+      // 日付入力デフォルト
+      const dateInput = document.getElementById('quick-weight-date');
+      if (!dateInput.value) dateInput.value = getTodayDateStr();
+
+      // 1. 体重前日比
+      const pdEl = document.getElementById('kpi-weight-prev-day');
+      pdEl.textContent = formatSignedKg(w.prevDayDiff);
+      pdEl.className = `text-2xl font-black mt-1 ${w.prevDayDiff === null ? 'text-slate-400' : w.prevDayDiff <= 0 ? 'text-emerald-600' : 'text-amber-600'}`;
+      document.getElementById('kpi-weight-prev-day-sub').textContent = w.prevDayLabel;
+
+      // 2. 体重前週比
+      const pwEl = document.getElementById('kpi-weight-prev-week');
+      pwEl.textContent = formatSignedKg(w.prevWeekDiff);
+      pwEl.className = `text-2xl font-black mt-1 ${w.prevWeekDiff === null ? 'text-slate-400' : w.prevWeekDiff <= 0 ? 'text-emerald-600' : 'text-amber-600'}`;
+      document.getElementById('kpi-weight-prev-week-sub').textContent = w.prevWeekLabel;
+
+      // 3. 開始時比
+      const stEl = document.getElementById('kpi-weight-start');
+      stEl.textContent = formatSignedKg(w.startDiff);
+      stEl.className = `text-2xl font-black mt-1 ${w.startDiff <= 0 ? 'text-emerald-600' : 'text-amber-600'}`;
+      document.getElementById('kpi-weight-current-sub').textContent = `現在: ${w.currentWeight.toFixed(1)} kg（開始 66.0kg）`;
+
+      // 4. 目標まで
+      const glEl = document.getElementById('kpi-weight-goal');
+      glEl.textContent = w.goalRemain <= 0 ? '1月末目標クリア！' : `あと ${w.goalRemain.toFixed(1)} kg`;
+
+      // 5. 今週セット数＆前週比
+      document.getElementById('kpi-sets-this-week').textContent = `${t.thisWeekSets} セット`;
+      const swBadge = document.getElementById('kpi-sets-week-diff');
+      const pctText = t.setsWeekPct !== null ? ` (${t.setsWeekPct >= 0 ? '+' : ''}${t.setsWeekPct}%)` : '';
+      swBadge.textContent = `前週比 ${formatSignedInt(t.setsWeekDiff)}${pctText}`;
+      swBadge.className = `px-2 py-0.5 rounded-md text-xs font-extrabold ${t.setsWeekDiff >= 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`;
+      document.getElementById('kpi-sets-week-sub').textContent = `先週の合計: ${t.lastWeekSets} セット`;
+
+      // 6. 本日 vs 昨日
+      document.getElementById('kpi-sets-today').textContent = `${t.todaySets} セット`;
+      const sdBadge = document.getElementById('kpi-sets-day-diff');
+      sdBadge.textContent = `前日比 ${formatSignedInt(t.setsDayDiff)}`;
+      sdBadge.className = `px-2 py-0.5 rounded-md text-xs font-extrabold ${t.setsDayDiff >= 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}`;
+      document.getElementById('kpi-sets-day-sub').textContent = `昨日の実施: ${t.yesterdaySets} セット`;
+
+      // 7. 累計＆ストリーク
+      document.getElementById('kpi-total-days').textContent = `${t.totalDays} 日`;
+      document.getElementById('kpi-total-minutes').textContent = `計 約${t.totalMinutes} 分`;
+      document.getElementById('kpi-streak-sub').textContent = `連続実施ストリーク: ${t.streak} 日`;
+
+      // グラフ描画
+      renderWeightLineChart(w.logs);
+      renderSetsBarChart(t.history);
+
+      // 履歴一覧描画
+      renderHistoryListWithDiffs(t.history, w.logs);
+    }
+
+    // 体重推移SVG折れ線グラフ
+    function renderWeightLineChart(logs) {
+      const container = document.getElementById('weight-chart-container');
+      const recent = logs.slice(-14);
+      if (recent.length === 0) {
+        container.innerHTML = `<div class="h-44 flex items-center justify-center text-xs text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">体重を記録すると推移グラフが表示されます</div>`;
+        return;
+      }
+
+      const W = 420, H = 190;
+      const padL = 36, padR = 16, padT = 18, padB = 28;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const vals = recent.map(r => r.weight).concat([WEIGHT_GOALS.JAN_END]);
+      const minW = Math.floor((Math.min(...vals) - 0.6) * 2) / 2;
+      const maxW = Math.ceil((Math.max(...vals) + 0.6) * 2) / 2;
+      const span = Math.max(1.5, maxW - minW);
+
+      const getX = i => recent.length === 1 ? padL + plotW / 2 : padL + (i / (recent.length - 1)) * plotW;
+      const getY = val => padT + ((maxW - val) / span) * plotH;
+
+      // 目標ライン
+      const goalY = getY(WEIGHT_GOALS.JAN_END);
+      let gridHtml = '';
+      for (let i = 0; i <= 3; i++) {
+        const v = maxW - (span * i) / 3;
+        const y = getY(v);
+        gridHtml += `
+          <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>
+          <text x="${padL - 5}" y="${y + 3.5}" text-anchor="end" font-size="9" fill="#64748b" font-weight="600">${v.toFixed(1)}</text>
+        `;
+      }
+
+      const points = recent.map((r, i) => `${getX(i)},${getY(r.weight)}`).join(' ');
+      const dotsHtml = recent.map((r, i) => {
+        const cx = getX(i);
+        const cy = getY(r.weight);
+        const showLabel = recent.length <= 7 || i === 0 || i === recent.length - 1 || i % 2 === 0;
+        return `
+          <circle cx="${cx}" cy="${cy}" r="4" fill="#10b981" stroke="#ffffff" stroke-width="1.5"/>
+          ${showLabel ? `<text x="${cx}" y="${H - 8}" text-anchor="middle" font-size="8.5" fill="#64748b">${r.date.slice(5)}</text>` : ''}
+          ${(i === recent.length - 1 || recent.length <= 6) ? `<text x="${cx}" y="${cy - 8}" text-anchor="middle" font-size="9" font-weight="800" fill="#0f172a">${r.weight.toFixed(1)}</text>` : ''}
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto">
+          ${gridHtml}
+          <line x1="${padL}" y1="${goalY}" x2="${W - padR}" y2="${goalY}" stroke="#10b981" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <text x="${W - padR}" y="${goalY - 4}" text-anchor="end" font-size="8.5" font-weight="700" fill="#059669">目標 62.5kg</text>
+          ${recent.length > 1 ? `<polyline points="${points}" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+          ${dotsHtml}
+        </svg>
+      `;
+    }
+
+    // 日別完了セット数SVG棒グラフ
+    function renderSetsBarChart(history) {
+      const container = document.getElementById('sets-chart-container');
+      const days = [];
+      for (let i = 13; i >= 0; i--) {
+        const dStr = getDateStrOffset(-i);
+        const rec = history.find(h => h.date === dStr);
+        days.push({ date: dStr, sets: rec ? (rec.completedSets || 0) : 0 });
+      }
+
+      const maxSets = Math.max(15, ...days.map(d => d.sets));
+      const W = 420, H = 190;
+      const padL = 28, padR = 12, padT = 18, padB = 28;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const barSlot = plotW / days.length;
+      const barW = Math.max(8, barSlot * 0.62);
+
+      let gridHtml = '';
+      [0, Math.round(maxSets / 2), maxSets].forEach(val => {
+        const y = padT + plotH - (val / maxSets) * plotH;
+        gridHtml += `
+          <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>
+          <text x="${padL - 4}" y="${y + 3.5}" text-anchor="end" font-size="9" fill="#64748b" font-weight="600">${val}</text>
+        `;
+      });
+
+      const barsHtml = days.map((d, i) => {
+        const barH = (d.sets / maxSets) * plotH;
+        const x = padL + i * barSlot + (barSlot - barW) / 2;
+        const y = padT + plotH - barH;
+        const fill = d.sets > 0 ? '#0ea5e9' : '#e2e8f0';
+        const showDate = i === 0 || i === 6 || i === 13;
+        return `
+          <rect x="${x}" y="${d.sets > 0 ? y : padT + plotH - 3}" width="${barW}" height="${d.sets > 0 ? barH : 3}" rx="3" fill="${fill}"/>
+          ${d.sets > 0 ? `<text x="${x + barW / 2}" y="${y - 4}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0f172a">${d.sets}</text>` : ''}
+          ${showDate ? `<text x="${x + barW / 2}" y="${H - 8}" text-anchor="middle" font-size="8.5" fill="#64748b">${d.date.slice(5)}</text>` : ''}
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto">
+          ${gridHtml}
+          ${barsHtml}
+        </svg>
+      `;
+    }
+
+    function renderHistoryListWithDiffs(history, weightLogs) {
+      const container = document.getElementById('history-list');
+      if (history.length === 0 && weightLogs.length === 0) {
+        container.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm">まだ記録がありません。「今日のトレ」タブまたは上の「サンプルデータ読込」から試せます。</div>`;
+        return;
+      }
+
+      // 日付単位で統合（新しい順）
+      const dateSet = new Set([...history.map(h => h.date), ...weightLogs.map(w => w.date)]);
+      const sortedDates = Array.from(dateSet).sort((a, b) => b.localeCompare(a));
+
+      container.innerHTML = sortedDates.map((dStr, idx) => {
+        const hRec = history.find(h => h.date === dStr);
+        const wIdx = weightLogs.findIndex(w => w.date === dStr);
+        const wRec = wIdx >= 0 ? weightLogs[wIdx] : null;
+        const prevWRec = wIdx > 0 ? weightLogs[wIdx - 1] : null;
+
+        let weightBadge = '';
+        if (wRec) {
+          let diffHtml = '';
+          if (prevWRec) {
+            const diff = Number((wRec.weight - prevWRec.weight).toFixed(1));
+            const color = diff <= 0 ? 'text-emerald-700 bg-emerald-100' : 'text-amber-700 bg-amber-100';
+            diffHtml = `<span class="ml-1.5 px-1.5 py-0.5 rounded text-[11px] font-extrabold ${color}">${diff > 0 ? '+' : ''}${diff.toFixed(1)}kg</span>`;
+          }
+          weightBadge = `<span class="text-xs font-extrabold text-slate-800 bg-white px-2.5 py-1 rounded-lg border border-slate-200">体重: ${wRec.weight.toFixed(1)}kg${diffHtml}</span>`;
+        }
+
+        // セット数前日比
+        let setsDiffHtml = '';
+        if (hRec && idx + 1 < sortedDates.length) {
+          const prevDate = sortedDates[idx + 1];
+          const prevHRec = history.find(h => h.date === prevDate);
+          if (prevHRec) {
+            const sDiff = hRec.completedSets - prevHRec.completedSets;
+            setsDiffHtml = `<span class="text-[11px] font-bold text-slate-500 ml-1">(前回比 ${sDiff >= 0 ? '+' : ''}${sDiff})</span>`;
+          }
+        }
+
+        return `
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-extrabold text-sm text-slate-900">${dStr}${hRec ? ` (${hRec.day})` : ''}</span>
+                ${hRec ? `<span class="px-2 py-0.5 rounded bg-sky-100 text-sky-900 text-xs font-bold">${hRec.completedSets}/${hRec.totalSets}セット${setsDiffHtml}</span>` : '<span class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 text-xs font-bold">体重のみ記録</span>'}
+              </div>
+              ${weightBadge}
+            </div>
+            ${hRec && hRec.completedItems && hRec.completedItems.length > 0 ? `<div class="text-xs text-slate-600 leading-relaxed">${hRec.completedItems.join(' ・ ')}</div>` : ''}
+            ${hRec && hRec.note ? `<div class="text-xs text-slate-700 bg-white p-2.5 rounded-lg border border-slate-200/80">メモ: ${escapeHtml(hRec.note)}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 体重単独記録
+    function saveQuickWeightOnly() {
+      const dateStr = document.getElementById('quick-weight-date').value || getTodayDateStr();
+      const val = parseFloat(document.getElementById('quick-weight-val').value);
+      if (isNaN(val) || val < 30 || val > 200) {
+        showToast('有効な体重（kg）を入力してください', 'error');
+        return;
+      }
+      upsertWeightLog(dateStr, val);
+      document.getElementById('quick-weight-val').value = '';
+      updateTopMiniSummary();
+      renderProgressDashboard();
+      showToast(`${dateStr} の体重 (${val.toFixed(1)}kg) を記録しました`, 'success');
+    }
+
+    // サンプルデータ読込（前日比・前週比が即確認できる10日分データ）
+    function loadSampleProgressData() {
+      const sampleWeights = [
+        { offset: -10, weight: 66.0 },
+        { offset: -8,  weight: 65.7 },
+        { offset: -7,  weight: 65.5 },
+        { offset: -5,  weight: 65.1 },
+        { offset: -3,  weight: 64.9 },
+        { offset: -1,  weight: 64.6 },
+        { offset: 0,   weight: 64.3 }
+      ];
+      const weightLogs = sampleWeights.map(s => ({
+        date: getDateStrOffset(s.offset),
+        weight: s.weight
+      }));
+      localStorage.setItem(STORAGE_KEYS.WEIGHT_LOGS, JSON.stringify(weightLogs));
+
+      const sampleWorkouts = [
+        { offset: -10, day: '水', sets: 12, total: 15, items: ['ストレッチ3種', 'リバースランジ(3/3set)', 'チェアディップス(3/3set)'], weight: '66.0', note: '暴食後のリセット開始' },
+        { offset: -8,  day: '金', sets: 15, total: 15, items: ['ストレッチ3種', 'スクワット(3/3set)', 'プッシュアップ(3/3set)'], weight: '65.7', note: 'むくみが少し抜けてきた' },
+        { offset: -7,  day: '土', sets: 6,  total: 6,  items: ['ストレッチ3種(各2set)'], weight: '65.5', note: '散歩30分＋ストレッチ' },
+        { offset: -5,  day: '月', sets: 15, total: 15, items: ['ストレッチ3種', 'スクワット(3/3set)', 'デッドバグ(3/3set)'], weight: '65.1', note: 'フォーム意識して完遂' },
+        { offset: -3,  day: '水', sets: 15, total: 15, items: ['ストレッチ3種', 'リバースランジ(3/3set)', 'リバーススノーエンジェル(3/3set)'], weight: '64.9', note: '背中への効きが良くなった' },
+        { offset: -1,  day: '金', sets: 15, total: 15, items: ['ストレッチ3種', 'スクワット(3/3set)', 'プッシュアップ(3/3set)'], weight: '64.6', note: '夕食は鶏むね肉と野菜スープ' }
+      ].map((s, idx) => ({
+        id: Date.now() - idx * 100000,
+        date: getDateStrOffset(s.offset),
+        day: s.day,
+        phase: 'フェーズ1（12月末・習慣化）',
+        completedSets: s.sets,
+        totalSets: s.total,
+        completedItems: s.items,
+        weight: s.weight,
+        note: s.note
+      }));
+
+      localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(sampleWorkouts));
+      updateTopMiniSummary();
+      renderProgressDashboard();
+      showToast('サンプルデータを読み込みました（前日比・前週比が反映されています）', 'success');
+    }
+
+    function clearAllProgressData() {
+      localStorage.removeItem(STORAGE_KEYS.HISTORY);
+      localStorage.removeItem(STORAGE_KEYS.WEIGHT_LOGS);
+      updateTopMiniSummary();
+      renderProgressDashboard();
+      showToast('履歴と体重ログを初期化しました', 'info');
+    }
+
+    // ==================== 記録保存＆GAS連携 ====================
+    async function saveWorkoutRecord() {
+      const schedule = WEEKLY_SCHEDULE.find(d => d.key === state.selectedDayKey) || WEEKLY_SCHEDULE[0];
+      const targetExercises = schedule.exerciseIds
+        .map(id => EXERCISES.find(e => e.id === id))
+        .filter(Boolean);
+
+      let totalSets = 0;
+      let completedSets = 0;
+      const completedItems = [];
+
+      targetExercises.forEach(ex => {
+        totalSets += ex.sets;
+        const doneCount = (state.checks[ex.id] || []).length;
+        completedSets += doneCount;
+        if (doneCount > 0) completedItems.push(`${ex.name}(${doneCount}/${ex.sets}set)`);
+      });
+
+      const weightRaw = document.getElementById('input-weight').value.trim();
+      const noteVal = document.getElementById('input-note').value.trim();
+
+      if (completedSets === 0 && !weightRaw) {
+        showToast('完了セットにチェックを入れるか、体重を入力してください', 'error');
+        return;
+      }
+
+      const todayStr = getTodayDateStr();
+      if (weightRaw) {
+        upsertWeightLog(todayStr, parseFloat(weightRaw));
+      }
+
+      const weightAnalytics = calculateWeightAnalytics();
+      const phaseNames = {
+        1: 'フェーズ1（12月末・習慣化）',
+        2: 'フェーズ2（1月前半・テンポ制御）',
+        3: 'フェーズ3（1月後半・ジム移行準備）'
+      };
+
+      const record = {
+        id: Date.now(),
+        date: todayStr,
+        day: schedule.shortLabel,
+        phase: phaseNames[state.phase] || 'フェーズ1',
+        completedSets,
+        totalSets,
+        completedItems,
+        weight: weightRaw,
+        weightPrevDayDiff: formatSignedKg(weightAnalytics.prevDayDiff),
+        weightPrevWeekDiff: formatSignedKg(weightAnalytics.prevWeekDiff),
+        note: noteVal
+      };
+
+      if (completedSets > 0) {
+        const history = getWorkoutHistory();
+        const existingIdx = history.findIndex(item => item.date === record.date);
+        if (existingIdx >= 0) {
+          history[existingIdx] = record;
+        } else {
+          history.unshift(record);
+        }
+        localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(history));
+      }
+
+      updateTopMiniSummary();
+
+      const gasUrl = localStorage.getItem(STORAGE_KEYS.GAS_URL);
+      if (gasUrl) {
+        const saveBtn = document.getElementById('save-record-btn');
+        saveBtn.disabled = true;
+        saveBtn.classList.add('opacity-70');
+        try {
+          await fetch(gasUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(record)
+          });
+          showToast('記録を保存し、Googleスプレッドシート(GAS)へ送信しました！', 'success');
+        } catch (err) {
+          showToast('ローカルに保存しました（GAS送信でネットワークエラーが発生しました）', 'error');
+        } finally {
+          saveBtn.disabled = false;
+          saveBtn.classList.remove('opacity-70');
+        }
+      } else {
+        showToast('本日の記録を保存しました！（前日比・前週比を更新）', 'success');
+      }
+    }
+
+    function exportCSV() {
+      const history = getWorkoutHistory();
+      const weightLogs = getWeightLogs();
+      if (history.length === 0 && weightLogs.length === 0) {
+        showToast('ダウンロードするデータがありません', 'error');
+        return;
+      }
+      const headers = ['日付', '曜日', 'フェーズ', '完了セット数', '目標セット数', '実施種目', '体重(kg)', 'メモ'];
+      const rows = history.map(r => [
+        r.date, r.day, r.phase, r.completedSets, r.totalSets,
+        (r.completedItems || []).join(' / '), r.weight || '', (r.note || '').replace(/"/g, '""')
+      ].map(v => `"${v}"`).join(','));
+
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `workout_progress_${getTodayDateStr()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('CSVファイルをダウンロードしました', 'success');
+    }
+
+    // ==================== GAS設定 ====================
+    function updateGasStatusIndicators() {
+      const url = localStorage.getItem(STORAGE_KEYS.GAS_URL);
+      const dot = document.getElementById('gas-status-dot');
+      const miniBadge = document.getElementById('gas-mini-badge');
+      if (url) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        miniBadge.classList.remove('hidden');
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-slate-500';
+        miniBadge.classList.add('hidden');
+      }
+    }
+
+    function loadGasUrlToInput() {
+      document.getElementById('gas-url-input').value = localStorage.getItem(STORAGE_KEYS.GAS_URL) || '';
+    }
+
+    function saveGasUrl() {
+      const val = document.getElementById('gas-url-input').value.trim();
+      if (!val || !val.startsWith('https://script.google.com/')) {
+        showToast('https://script.google.com/ で始まる有効なGASのURLを入力してください', 'error');
+        return;
+      }
+      localStorage.setItem(STORAGE_KEYS.GAS_URL, val);
+      updateGasStatusIndicators();
+      showToast('GASのウェブアプリURLを保存しました', 'success');
+    }
+
+    function clearGasUrl() {
+      localStorage.removeItem(STORAGE_KEYS.GAS_URL);
+      document.getElementById('gas-url-input').value = '';
+      updateGasStatusIndicators();
+      showToast('GAS連携を解除しました', 'info');
+    }
+
+    async function testGasConnection() {
+      const val = document.getElementById('gas-url-input').value.trim();
+      if (!val) {
+        showToast('先にGASのURLを入力してください', 'error');
+        return;
+      }
+      const btn = document.getElementById('gas-test-btn');
+      btn.disabled = true;
+      btn.textContent = '送信中...';
+      try {
+        await fetch(val, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            date: getTodayDateStr(),
+            day: 'テスト',
+            phase: '接続テスト',
+            completedSets: 1,
+            totalSets: 1,
+            completedItems: ['GAS連携テスト送信'],
+            weight: '65.5',
+            weightPrevDayDiff: '-0.2 kg',
+            weightPrevWeekDiff: '-0.5 kg',
+            note: '前日比・前週比対応テスト送信'
+          })
+        });
+        showToast('テストデータを送信しました！スプレッドシートをご確認ください', 'success');
+      } catch (e) {
+        showToast('送信に失敗しました。URLとデプロイ権限（全員）を確認してください', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'テスト送信を実行';
+      }
+    }
+
+    function copyGasCode() {
+      const codeText = document.getElementById('gas-sample-code').textContent;
+      const textarea = document.createElement('textarea');
+      textarea.value = codeText;
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('GASのサンプルコードをコピーしました', 'success');
+      } catch (e) {
+        showToast('コピーに失敗しました。手動で選択してコピーしてください', 'error');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // ==================== ユーティリティ ====================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colorMap = {
+        success: 'bg-slate-900 text-white border-emerald-500',
+        error: 'bg-rose-950 text-white border-rose-500',
+        info: 'bg-slate-800 text-white border-slate-600'
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border-l-4 shadow-xl text-xs sm:text-sm font-bold transition-all duration-300 ${colorMap[type] || colorMap.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    // ==================== 初期化 ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      const now = new Date();
+      const dayNames = ['日', '月', '火', '水', '木', '金', '土'];
+      document.getElementById('today-date-label').textContent =
+        `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日(${dayNames[now.getDay()]})`;
+
+      updateSoundUI();
+      updateGasStatusIndicators();
+      updateTopMiniSummary();
+      renderTimer();
+      renderDaySelector();
+      renderPhaseButtons();
+      renderExerciseList();
+    });
+  </script>
+</body>
+</html>
